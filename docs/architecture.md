@@ -18,29 +18,51 @@ To answer, the agent combines three sources of evidence. Gemini interprets the q
 ## Solution architecture
 
 ```mermaid
+---
+config:
+  htmlLabels: false
+  flowchart:
+    curve: linear
+    nodeSpacing: 28
+    rankSpacing: 36
+    padding: 12
+---
 flowchart TB
-    Local["Local ADK Web<br/>Shared ADK agent · local ADC"]
-    Deploy["Deployment CLI<br/>ADK code and dependencies"]
-    subgraph Enterprise["Enterprise AI Workspace project"]
-        GE["Gemini Enterprise<br/>Registration by runtime name"]
+    Local["Local ADK Web<br/>Uses local credentials"]
+    Deploy["Deployment CLI<br/>Packages the ADK agent"]
+
+    subgraph Enterprise["Gemini Enterprise app project"]
+        GE["Gemini Enterprise<br/>Registers the runtime"]
     end
 
-    subgraph Ops["Ops Intelligence Agent project"]
-        Runtime["Agent Runtime · AdkApp<br/>Shared ADK agent · read-only<br/>ops-agent-runtime service account"]
-        Sessions["Managed sessions<br/>Events and state"]
-        Backends["Investigation backends<br/>Gemini · BigQuery<br/>Vertex AI endpoint · Cloud Storage"]
-        Telemetry["Cloud Logging<br/>Cloud Trace"]
+    subgraph Ops["Operations project"]
+        Runtime["Agent Runtime<br/>Read-only ADK agent"]
+        Backends["Investigation backends<br/>Gemini and BigQuery<br/>Vertex AI and Cloud Storage"]
+        Records["Managed sessions<br/>Cloud Logging and Trace"]
         Incidents["Firestore<br/>Incident records"]
 
-        Runtime --> Sessions
         Runtime --> Backends
-        Runtime --> Telemetry
+        Runtime --> Records
     end
 
-    Deploy -->|"SDK create or update"| Runtime
-    GE -->|"Invoke via cross-project IAM<br/>Discovery Engine service agent"| Runtime
+    GE --> Runtime
+    Deploy --> Runtime
     Local --> Backends
-    Local -->|"With IAM access and ADK approval"| Incidents
+    Local -->|"ADK approval"| Incidents
+
+    style Enterprise fill:#f8fafc,stroke:#94a3b8,color:#1e293b
+    style Ops fill:#f8fafc,stroke:#94a3b8,color:#1e293b
+
+    classDef access fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px
+    class Local,GE access
+    classDef process fill:#ede9fe,stroke:#6d28d9,color:#2e1065,stroke-width:1.5px
+    class Runtime,Deploy process
+    classDef data fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
+    class Backends data
+    classDef neutral fill:#f1f5f9,stroke:#64748b,color:#1e293b,stroke-width:1.5px
+    class Records neutral
+    classDef check fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
+    class Incidents check
 ```
 
 The Python SDK deploys the `AdkApp` to the Ops project. An administrator registers the deployed runtime by resource name in Gemini Enterprise. Signed-in users invoke the registered agent through the Discovery Engine service agent's project-level `roles/discoveryengine.serviceAgent` grant. [Deploy and register the agent](agent-deployment.md#validate-and-create-the-runtime)
@@ -73,68 +95,37 @@ Gemini explains the evidence and its limits. A rise in failures shows that somet
 In the recorded Enterprise investigation, BigQuery reported 208 Northern European card payments and 34 failures in the 03:00–04:00 UTC window. The 16.35% failure rate was 6.32 times baseline. The agent paired these observations and the consecutive 15-minute windows with RB-001's P1 requirements from the labeled deployment snapshot, then recommended escalation. The prediction branch applies when the question calls for a forecast. An explicit incident request is a separate interaction. [Recorded Enterprise investigation](agent-deployment.md#smoke-test-4--policy-grounded-escalation-recommendation)
 
 ```mermaid
+---
+config:
+  sequence:
+    wrap: true
+    mirrorActors: false
+    messageMargin: 26
+    noteMargin: 8
+---
 sequenceDiagram
-    actor U as User
+    actor U as Operator
     participant A as ADK
     participant G as Gemini
     participant T as Tools
-    participant S as Session
 
-    U->>A: Assess card failures and escalation
-    A->>G: Question and conversation context
-    loop For each tool Gemini selects
-        G-->>A: Function call
-        alt Observed metrics
-            A->>T: query_ops_data
-            T->>T: Query BigQuery metrics and baseline
-        else Escalation policy
-            A->>T: get_runbook RB-001
-            T->>T: Read Storage<br/>Managed 403 can use approved snapshot
-        else Forecast requested
-            A->>T: predict_incident_risk
-            T->>T: Fetch BigQuery features and call Vertex AI endpoint
-        end
-        T-->>A: Scoped result or failure
-        A->>S: record_evidence saves result with EV ID
-        A->>G: Tool result with evidence metadata
+    U->>A: Investigate payment failures and advise on escalation
+    A->>G: Send question and conversation context
+    loop Tools selected for the investigation
+        G-->>A: Request a tool call
+        A->>T: Fetch metrics, a runbook, or a risk score
+        T-->>A: Return scoped evidence or a failure
+        Note over A,G: Save scoped evidence in session state
+        A->>G: Return the tool result and evidence ID
     end
-    G-->>A: Completed draft with citations
-    A->>S: Read eligible current or prior evidence
-    A->>A: validate_final_answer checks claims and scope
-    alt Draft validates
-        A->>A: Render checked claims and policy
-    else Validation requires fallback
-        A->>A: Render verified evidence and limitations
-    end
-    A->>S: Save validation and eligible observation
-    A-->>U: Final grounded answer
-
-    opt Separate request to create an incident
-        U->>A: Request incident creation
-        alt Managed read-only profile
-            A-->>U: Incident tool unavailable
-        else Local write-enabled profile
-            A->>G: Incident request
-            G-->>A: create_incident call
-            A->>T: Verify eligibility and prepare proposal
-            opt Eligible proposal
-                A->>S: Save proposal hash by call ID
-                A-->>U: Request native ADK confirmation
-                U->>A: Approve or reject in ADK
-                A->>T: Check confirmation and revalidate proposal
-                alt Approved, unchanged and writes enabled
-                    T->>T: Create Firestore incident record
-                    T-->>A: Firestore write outcome
-                else Rejected, changed or writes disabled
-                    T-->>A: Blocked result
-                end
-            end
-            A-->>U: Report incident outcome
-        end
-    end
+    G-->>A: Draft an answer with citations
+    A->>A: Check claims against eligible session evidence
+    A-->>U: Deliver checked claims or a verified fallback
 ```
 
 ADK keeps `evidence_registry`, `last_grounding_validation`, and `last_operational_observation` in session state. The callback keeps a prior observation available for a follow-up when the response establishes a single eligible scope. The local approval check uses a separate session key. The write guard also blocks incident creation in evaluation mode. [Evidence handling](agent-grounding-and-evaluation.md#where-evidence-lives-in-adk-state)
+
+The evidence registry persists scoped tool results and their IDs in session state so the agent can cite eligible evidence on later turns. When a draft fails validation, the fallback renders the verified facts and any limitations. A managed runbook lookup that returns 403 can use the packaged policy snapshot. Incident creation is a separate, local-only workflow with its own [approval checks](#human-approval-for-firestore-writes).
 
 ## Where each component runs
 

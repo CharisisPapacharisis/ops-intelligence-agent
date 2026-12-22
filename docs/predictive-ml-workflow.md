@@ -5,32 +5,46 @@ This project uses machine learning to flag payment segments at risk of an incide
 ## Predictive ML lifecycle
 
 ```mermaid
+---
+config:
+  htmlLabels: false
+  flowchart:
+    curve: linear
+    nodeSpacing: 28
+    rankSpacing: 36
+    padding: 12
+---
 flowchart TB
     subgraph Offline["Offline training and selection"]
-        Generate["Generate synthetic payments<br/>Inject scheduled anomalies"]
-        Frozen["Frozen history in BigQuery<br/>Build features and next-30-minute labels"]
-        Split["Chronological splits<br/>Train · validation · held-out test"]
-        Train["Vertex AI custom training jobs<br/>XGBoost v1 and v2 · ops-ml-training"]
-        Artifacts["Cloud Storage run artifacts<br/>Model, feature schema and metrics"]
-        Compare["Compare on validation<br/>Select thresholds · v1 0.4 · v2 0.5"]
-        Test["Check fixed thresholds<br/>on held-out test data"]
+        direction LR
+        History["BigQuery snapshot<br/>Features, labels, splits"]
+        Train["Vertex AI training<br/>XGBoost v1 and v2"]
+        Compare["Select on validation<br/>Test fixed cutoffs"]
+        Registry["Model Registry<br/>v2 serving copy"]
 
-        Generate --> Frozen --> Split --> Train --> Artifacts --> Compare --> Test
+        History --> Train --> Compare --> Registry
     end
-
-    Registry["Vertex AI Model Registry<br/>Versioned serving model"]
 
     subgraph Online["Online prediction"]
-        Request["Prediction tool or Python CLI<br/>Applies the v2 cutoff to the returned score"]
-        Live["BigQuery ops_live<br/>Latest eligible feature row"]
-        Endpoint["Vertex AI endpoint<br/>Deployed model returns 30-minute risk score"]
+        direction LR
+        Live["BigQuery ops_live<br/>Latest eligible features"]
+        Endpoint["Vertex AI endpoint<br/>30-minute risk score"]
+        Alert["Prediction tool or CLI<br/>Apply the v2 cutoff"]
 
-        Request -->|"1. Fetch features"| Live
-        Request -->|"2. Send ordered features"| Endpoint
+        Live --> Endpoint --> Alert
     end
 
-    Test -->|"Register serving artifact"| Registry
-    Registry -->|"Deploy selected v2 version"| Endpoint
+    Offline -->|"Deploy selected v2"| Online
+
+    style Offline fill:#f8fafc,stroke:#94a3b8,color:#1e293b
+    style Online fill:#f8fafc,stroke:#94a3b8,color:#1e293b
+
+    classDef data fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
+    class History,Live data
+    classDef process fill:#ede9fe,stroke:#6d28d9,color:#2e1065,stroke-width:1.5px
+    class Train,Registry,Endpoint process
+    classDef check fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
+    class Compare,Alert check
 ```
 
 Both paths use the same BigQuery feature definitions. The custom jobs consume train and validation CSVs staged in Cloud Storage. The offline comparison loads the saved models and selects the cutoffs before checking the test split. For online prediction, the tool or Python CLI reads the feature row from BigQuery, sends the ordered values to the configured endpoint and applies the cutoff to the returned score. This requires an active model deployment at the endpoint. [Model comparison](predictive-model-results.md)

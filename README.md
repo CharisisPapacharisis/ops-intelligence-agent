@@ -25,32 +25,54 @@ These are recorded results from synthetic data, a small agent benchmark, and san
 ## Solution architecture
 
 ```mermaid
+---
+config:
+  htmlLabels: false
+  flowchart:
+    curve: linear
+    nodeSpacing: 28
+    rankSpacing: 36
+    padding: 12
+---
 flowchart TB
-    Local["Local ADK Web<br/>Shared ADK agent · local ADC"]
-    Deploy["Deployment CLI<br/>ADK code and dependencies"]
-    subgraph Enterprise["Enterprise AI Workspace project"]
-        GE["Gemini Enterprise<br/>Registration by runtime name"]
+    Local["Local ADK Web<br/>Uses local credentials"]
+    Deploy["Deployment CLI<br/>Packages the ADK agent"]
+
+    subgraph Enterprise["Gemini Enterprise app project"]
+        GE["Gemini Enterprise<br/>Registers the runtime"]
     end
 
-    subgraph Ops["Ops Intelligence Agent project"]
-        Runtime["Agent Runtime · AdkApp<br/>Shared ADK agent · read-only<br/>ops-agent-runtime service account"]
-        Sessions["Managed sessions<br/>Events and state"]
-        Backends["Investigation backends<br/>Gemini · BigQuery<br/>Vertex AI endpoint · Cloud Storage"]
-        Telemetry["Cloud Logging<br/>Cloud Trace"]
+    subgraph Ops["Operations project"]
+        Runtime["Agent Runtime<br/>Read-only ADK agent"]
+        Backends["Investigation backends<br/>Gemini and BigQuery<br/>Vertex AI and Cloud Storage"]
+        Records["Managed sessions<br/>Cloud Logging and Trace"]
         Incidents["Firestore<br/>Incident records"]
 
-        Runtime --> Sessions
         Runtime --> Backends
-        Runtime --> Telemetry
+        Runtime --> Records
     end
 
-    Deploy -->|"SDK create or update"| Runtime
-    GE -->|"Invoke via cross-project IAM<br/>Discovery Engine service agent"| Runtime
+    GE --> Runtime
+    Deploy --> Runtime
     Local --> Backends
-    Local -->|"With IAM access and ADK approval"| Incidents
+    Local -->|"ADK approval"| Incidents
+
+    style Enterprise fill:#f8fafc,stroke:#94a3b8,color:#1e293b
+    style Ops fill:#f8fafc,stroke:#94a3b8,color:#1e293b
+
+    classDef access fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px
+    class Local,GE access
+    classDef process fill:#ede9fe,stroke:#6d28d9,color:#2e1065,stroke-width:1.5px
+    class Runtime,Deploy process
+    classDef data fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
+    class Backends data
+    classDef neutral fill:#f1f5f9,stroke:#64748b,color:#1e293b,stroke-width:1.5px
+    class Records neutral
+    classDef check fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
+    class Incidents check
 ```
 
-The two execution paths share the ADK implementation and use different credentials to reach Google Cloud. [Architecture and identity boundaries](docs/architecture.md)
+The two execution paths share the ADK implementation. Local ADK Web uses Application Default Credentials. Gemini Enterprise invokes the read-only runtime through the app project's Discovery Engine service agent, and the runtime uses its own service account to reach the backends. Firestore writes require local IAM access and explicit ADK approval. [Architecture and identity boundaries](docs/architecture.md)
 
 ## Key technical capabilities
 
@@ -144,7 +166,6 @@ For a cloud-backed local run, configure `.env` from the [sample](.env.example), 
 | [`terraform/`](terraform/) | Cloud infrastructure, IAM and budget configuration |
 | [`deployment/`](deployment/) and [`scripts/`](scripts/) | Runtime deployment CLI and remote session smoke test |
 | [`tests/`](tests/) and [GitHub Actions](.github/workflows/ci.yml) | Local verification and CI |
-| [`src/`](src/) | Python package entry point stub. The ADK application lives in `agent/`. |
 | [`docs/`](docs/) | Design, implementation and operations guides |
 
 ## Detailed documentation

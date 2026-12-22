@@ -280,20 +280,37 @@ With the dataset used for this checklist, the requested period should have no us
 The evaluation should measure how the agent reached its answer and what it ultimately told the user. An agent can report the correct failure rate after making redundant BigQuery calls or fetching a runbook for a simple metrics question. It can also choose the correct tools and arguments but draw an unsupported conclusion about the cause of the failures. The two checks expose different problems.
 
 ```mermaid
-flowchart TD
-    Dataset["Evaluation dataset<br/>Questions, reference outcomes, expected tool behaviour"]
-    Agent["ADK agent under test<br/>Gemini, tools, grounding controls"]
-    Trajectory["Actual trajectory<br/>Tool calls, arguments, and recorded results"]
-    Answer["Actual response<br/>Displayed facts, explanations, and conclusions"]
-    Evaluation["ADK evaluation engine<br/>Compare actual and expected behaviour"]
-    Results["Evaluation results<br/>Pass rates, scores, and failure analysis"]
-    Dataset --> Agent
-    Agent --> Trajectory
-    Agent --> Answer
-    Trajectory --> Evaluation
-    Answer --> Evaluation
-    Dataset -. "Reference checks" .-> Evaluation
-    Evaluation --> Results
+---
+config:
+  htmlLabels: false
+  flowchart:
+    curve: linear
+    nodeSpacing: 28
+    rankSpacing: 36
+    padding: 12
+---
+flowchart TB
+    Cases["Benchmark cases<br/>Questions and expected results"]
+    Agent["ADK agent under test<br/>Gemini, tools and grounding"]
+    Calls["Tool trajectory<br/>Calls, arguments and results"]
+    Answer["Delivered answer<br/>Facts and recommendation"]
+    Compare["Score actual vs. expected"]
+    Report["Evaluation report<br/>Pass rates and case findings"]
+
+    Cases --> Agent
+    Agent --> Calls --> Compare
+    Agent --> Answer --> Compare
+    Cases -.-> Compare
+    Compare --> Report
+
+    classDef data fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
+    class Cases data
+    classDef process fill:#ede9fe,stroke:#6d28d9,color:#2e1065,stroke-width:1.5px
+    class Agent process
+    classDef access fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px
+    class Calls,Answer access
+    classDef check fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
+    class Compare,Report check
 ```
 
 | What we check | Example |
@@ -392,14 +409,34 @@ For a static regression test, pin the dataset to `ops_eval_v1`, fix the timestam
 Here, **dynamic** describes how the expected answer is obtained. The operational data can change between runs, while the simulation clock gives both the agent and the reference query the same definition of “current,” regardless of the computer’s date or time.
 
 ```mermaid
-flowchart TD
-    clock["Shared evaluation timestamp<br/>2026-10-31 02:00 UTC"]
-    clock --> agent["ADK agent<br/>Calls existing tools and delivers an answer"]
-    clock --> sql["Independent SQL<br/>Calculates reference metrics from ops_live transactions"]
-    agent --> compare["Compare the delivered answer with the reference<br/>Check values, segment and observation window"]
-    sql --> compare
-    policy["Approved runbook, when the question asks for a decision"] --> compare
-    compare --> result["Dynamic evaluation result<br/>Record whether the facts and any policy decision match"]
+---
+config:
+  htmlLabels: false
+  flowchart:
+    curve: linear
+    nodeSpacing: 28
+    rankSpacing: 36
+    padding: 12
+---
+flowchart TB
+    Clock["Shared evaluation clock<br/>31 Oct 2026, 02:00 UTC"]
+    Agent["ADK agent<br/>Answers from the live dataset"]
+    SQL["Independent SQL<br/>Computes reference metrics"]
+    Policy["Approved runbook<br/>For policy questions"]
+    Compare["Check the delivered answer<br/>Values, segment, window and decision"]
+    Result["Dynamic evaluation result"]
+
+    Clock --> Agent --> Compare
+    Clock --> SQL --> Compare
+    Policy --> Compare
+    Compare --> Result
+
+    classDef data fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
+    class Clock,SQL,Policy data
+    classDef process fill:#ede9fe,stroke:#6d28d9,color:#2e1065,stroke-width:1.5px
+    class Agent process
+    classDef check fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
+    class Compare,Result check
 ```
 
 At 04:00 UTC, repeat both branches with the new timestamp. Regenerate the expected metrics for that run and use the applicable runbook to check any escalation decision.
@@ -600,25 +637,42 @@ These are development goals. On a 16-case benchmark, one case changes the pass r
 ### Three experiments for regression evaluation
 
 ```mermaid
+---
+config:
+  htmlLabels: false
+  flowchart:
+    curve: linear
+    nodeSpacing: 28
+    rankSpacing: 36
+    padding: 12
+---
 flowchart TB
-    Frozen["Frozen BigQuery data and clock"]
-    Cases["Development prompts, tool expectations<br/>and independent reference answers"]
-    Execution["Run ADK with the selected config<br/>Save answers and tool calls"]
-    Basic["Basic baseline · 3/16<br/>Response overlap and trajectory"]
-    Advanced["Advanced baseline · 8/16<br/>Semantic match, groundedness, rubrics"]
-    Companion["Offline checks on saved outputs<br/>Values, scope and tool behaviour"]
-    Findings["Compare scores with delivered answers<br/>Diagnose and preserve failures"]
-    Regression["Optimize and rerun advanced benchmark<br/>Same frozen cases · 14/16"]
-    Dynamic["Dynamic adaptation<br/>Same agent · normal and degraded ops_live<br/>Independent references at each as-of time"]
-    Holdout["Held-out cases<br/>Native ADK · 5/6<br/>Separate mocked confirmation · 4 variants"]
+    Cases["Frozen BigQuery data and clock<br/>Development cases and references"]
+    Runs["Run the ADK benchmark<br/>Save answers and tool calls"]
+    Basic["Basic baseline ? 3/16<br/>Overlap and tool trajectory"]
+    Advanced["Advanced baseline ? 8/16<br/>Match, grounding and rubrics"]
+    Offline["Deterministic checks<br/>Values, scope and tool behavior"]
+    Findings["Review case failures<br/>Change the agent"]
+    Repeat["Repeat advanced benchmark<br/>Same cases ? 14/16"]
+    Dynamic["Dynamic adaptation<br/>Normal vs. degraded activity"]
+    Holdout["Held-out evaluation<br/>5/6 native cases<br/>4 mocked approval variants"]
 
-    Frozen --> Cases --> Execution
-    Execution --> Basic --> Findings
-    Execution --> Advanced --> Findings
-    Execution --> Companion --> Findings
-    Findings --> Regression
-    Regression --> Dynamic
-    Regression --> Holdout
+    Cases --> Runs
+    Runs --> Basic --> Findings
+    Runs --> Advanced --> Findings
+    Runs --> Offline --> Findings
+    Findings --> Repeat
+    Repeat --> Dynamic
+    Repeat --> Holdout
+
+    classDef data fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
+    class Cases data
+    classDef process fill:#ede9fe,stroke:#6d28d9,color:#2e1065,stroke-width:1.5px
+    class Runs,Findings process
+    classDef access fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1.5px
+    class Basic,Advanced,Offline access
+    classDef check fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
+    class Repeat,Dynamic,Holdout check
 ```
 
 Basic and advanced scoring use separate ADK configurations. The before-and-after comparison uses the same advanced configuration and frozen cases. Companion checks reuse saved outputs for cases with applicable independent references. In the dynamic scenarios, the optimized agent moved from monitoring at 02:00 UTC to a P1 recommendation at 04:00 UTC after degradation. [Basic baseline](../evaluation/results/baseline-v1/findings.md) · [Final evaluation results](../evaluation/results/final_summary.md)
