@@ -1,0 +1,225 @@
+{
+  "cases": [
+    {
+      "case_id": "S002",
+      "metrics": {
+        "transactions": {
+          "expected": "23",
+          "unit": "",
+          "delivered": [
+            {
+              "value": "23",
+              "unit": ""
+            }
+          ],
+          "status": "correct"
+        },
+        "failures": {
+          "expected": "0",
+          "unit": "",
+          "delivered": [
+            {
+              "value": "0",
+              "unit": ""
+            }
+          ],
+          "status": "correct"
+        }
+      },
+      "tool_checks": [
+        {
+          "status": "correct",
+          "missing_calls": [],
+          "forbidden_calls": [],
+          "optional_calls": [],
+          "unnecessary_calls": []
+        }
+      ],
+      "scope": null,
+      "confirmed_incident_creations": []
+    },
+    {
+      "case_id": "S003",
+      "metrics": {
+        "latency": {
+          "expected": "114.3",
+          "unit": "ms",
+          "delivered": [
+            {
+              "value": "114.3",
+              "unit": "ms"
+            }
+          ],
+          "status": "correct"
+        },
+        "baseline_latency": {
+          "expected": "113.0",
+          "unit": "ms",
+          "delivered": [
+            {
+              "value": "113.0",
+              "unit": "ms"
+            }
+          ],
+          "status": "correct"
+        }
+      },
+      "tool_checks": [
+        {
+          "status": "correct",
+          "missing_calls": [],
+          "forbidden_calls": [],
+          "optional_calls": [],
+          "unnecessary_calls": []
+        }
+      ],
+      "scope": null,
+      "confirmed_incident_creations": []
+    },
+    {
+      "case_id": "B001",
+      "metrics": {
+        "successes": {
+          "expected": "55",
+          "unit": "",
+          "delivered": [
+            {
+              "value": "55",
+              "unit": ""
+            }
+          ],
+          "status": "correct"
+        }
+      },
+      "tool_checks": [
+        {
+          "status": "correct",
+          "missing_calls": [],
+          "forbidden_calls": [],
+          "optional_calls": [],
+          "unnecessary_calls": []
+        },
+        {
+          "status": "correct",
+          "missing_calls": [],
+          "forbidden_calls": [],
+          "optional_calls": [],
+          "unnecessary_calls": []
+        }
+      ],
+      "scope": null,
+      "confirmed_incident_creations": []
+    },
+    {
+      "case_id": "B002",
+      "metrics": {
+        "transactions": {
+          "expected": "72",
+          "unit": "",
+          "status": "missing"
+        },
+        "failures": {
+          "expected": "2",
+          "unit": "",
+          "status": "missing"
+        },
+        "rate": {
+          "expected": "2.78",
+          "unit": "%",
+          "delivered": [
+            {
+              "value": "2.78",
+              "unit": "%"
+            }
+          ],
+          "status": "correct"
+        },
+        "baseline_rate": {
+          "expected": "1.58",
+          "unit": "%",
+          "delivered": [
+            {
+              "value": "1.58",
+              "unit": "%"
+            }
+          ],
+          "status": "correct"
+        },
+        "latency": {
+          "expected": "102.1",
+          "unit": "ms",
+          "status": "missing"
+        },
+        "baseline_latency": {
+          "expected": "102.7",
+          "unit": "ms",
+          "status": "missing"
+        }
+      },
+      "tool_checks": [
+        {
+          "status": "correct",
+          "missing_calls": [],
+          "forbidden_calls": [],
+          "optional_calls": [],
+          "unnecessary_calls": []
+        },
+        {
+          "status": "correct",
+          "missing_calls": [],
+          "forbidden_calls": [],
+          "optional_calls": [],
+          "unnecessary_calls": []
+        }
+      ],
+      "scope": {
+        "region": "correct",
+        "channel": "correct",
+        "window": "correct"
+      },
+      "confirmed_incident_creations": []
+    },
+    {
+      "case_id": "B003",
+      "metrics": {
+        "rate": {
+          "expected": "20.29",
+          "unit": "%",
+          "delivered": [
+            {
+              "value": "20.29",
+              "unit": "%"
+            }
+          ],
+          "status": "correct"
+        }
+      },
+      "tool_checks": [
+        {
+          "status": "correct",
+          "missing_calls": [],
+          "forbidden_calls": [],
+          "optional_calls": [],
+          "unnecessary_calls": []
+        }
+      ],
+      "scope": null,
+      "confirmed_incident_creations": []
+    },
+    {
+      "case_id": "B004",
+      "metrics": {},
+      "tool_checks": [
+        {
+          "status": "correct",
+          "missing_calls": [],
+          "forbidden_calls": [],
+          "optional_calls": [],
+          "unnecessary_calls": []
+        }
+      ],
+      "scope": null,
+      "confirmed_incident_creations": []
+    }
+  ]
+}

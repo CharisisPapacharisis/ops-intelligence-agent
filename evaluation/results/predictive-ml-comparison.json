@@ -1,0 +1,324 @@
+{
+  "validation": {
+    "rows": 1799,
+    "models": {
+      "v1": {
+        "features": [
+          "transaction_count_15m",
+          "failure_rate_15m",
+          "avg_latency_ms_15m",
+          "p95_latency_ms_15m",
+          "baseline_failure_rate",
+          "baseline_avg_latency_ms"
+        ],
+        "metrics": [
+          {
+            "threshold": 0.1,
+            "accuracy": 0.3229571984435798,
+            "precision": 0.019433198380566803,
+            "recall": 0.7741935483870968,
+            "f1": 0.037914691943127965,
+            "average_precision": 0.031645686832001696,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                557,
+                1211
+              ],
+              [
+                7,
+                24
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          },
+          {
+            "threshold": 0.2,
+            "accuracy": 0.5397443023902168,
+            "precision": 0.028402366863905324,
+            "recall": 0.7741935483870968,
+            "f1": 0.0547945205479452,
+            "average_precision": 0.031645686832001696,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                947,
+                821
+              ],
+              [
+                7,
+                24
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          },
+          {
+            "threshold": 0.3,
+            "accuracy": 0.7242912729294052,
+            "precision": 0.03219315895372234,
+            "recall": 0.5161290322580645,
+            "f1": 0.06060606060606061,
+            "average_precision": 0.031645686832001696,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                1287,
+                481
+              ],
+              [
+                15,
+                16
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          },
+          {
+            "threshold": 0.4,
+            "accuracy": 0.8838243468593663,
+            "precision": 0.041237113402061855,
+            "recall": 0.25806451612903225,
+            "f1": 0.07111111111111111,
+            "average_precision": 0.031645686832001696,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                1582,
+                186
+              ],
+              [
+                23,
+                8
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          },
+          {
+            "threshold": 0.5,
+            "accuracy": 0.9349638688160089,
+            "precision": 0.03260869565217391,
+            "recall": 0.0967741935483871,
+            "f1": 0.04878048780487805,
+            "average_precision": 0.031645686832001696,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                1679,
+                89
+              ],
+              [
+                28,
+                3
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          }
+        ],
+        "selected_threshold": null
+      },
+      "v2": {
+        "features": [
+          "transaction_count_15m",
+          "failure_rate_15m",
+          "avg_latency_ms_15m",
+          "p95_latency_ms_15m",
+          "baseline_failure_rate",
+          "baseline_avg_latency_ms",
+          "failure_rate_60m",
+          "avg_latency_ms_60m",
+          "failure_rate_ratio",
+          "latency_ratio"
+        ],
+        "metrics": [
+          {
+            "threshold": 0.1,
+            "accuracy": 0.34185658699277377,
+            "precision": 0.019983347210657785,
+            "recall": 0.7741935483870968,
+            "f1": 0.03896103896103896,
+            "average_precision": 0.16520575222432693,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                591,
+                1177
+              ],
+              [
+                7,
+                24
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          },
+          {
+            "threshold": 0.2,
+            "accuracy": 0.5780989438576987,
+            "precision": 0.02356020942408377,
+            "recall": 0.5806451612903226,
+            "f1": 0.045283018867924525,
+            "average_precision": 0.16520575222432693,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                1022,
+                746
+              ],
+              [
+                13,
+                18
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          },
+          {
+            "threshold": 0.3,
+            "accuracy": 0.745414118954975,
+            "precision": 0.026607538802660754,
+            "recall": 0.3870967741935484,
+            "f1": 0.04979253112033195,
+            "average_precision": 0.16520575222432693,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                1329,
+                439
+              ],
+              [
+                19,
+                12
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          },
+          {
+            "threshold": 0.4,
+            "accuracy": 0.8738187882156754,
+            "precision": 0.04205607476635514,
+            "recall": 0.2903225806451613,
+            "f1": 0.07346938775510205,
+            "average_precision": 0.16520575222432693,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                1563,
+                205
+              ],
+              [
+                22,
+                9
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          },
+          {
+            "threshold": 0.5,
+            "accuracy": 0.9566425792106726,
+            "precision": 0.1016949152542373,
+            "recall": 0.1935483870967742,
+            "f1": 0.13333333333333333,
+            "average_precision": 0.16520575222432693,
+            "no_skill_average_precision": 0.017231795441912175,
+            "confusion_matrix": [
+              [
+                1715,
+                53
+              ],
+              [
+                25,
+                6
+              ]
+            ],
+            "negative_count": 1768,
+            "positive_count": 31
+          }
+        ],
+        "selected_threshold": null
+      }
+    }
+  },
+  "test": {
+    "rows": 2224,
+    "models": {
+      "v1": {
+        "features": [
+          "transaction_count_15m",
+          "failure_rate_15m",
+          "avg_latency_ms_15m",
+          "p95_latency_ms_15m",
+          "baseline_failure_rate",
+          "baseline_avg_latency_ms"
+        ],
+        "metrics": [
+          {
+            "threshold": 0.4,
+            "accuracy": 0.8039568345323741,
+            "precision": 0.17611336032388664,
+            "recall": 0.75,
+            "f1": 0.28524590163934427,
+            "average_precision": 0.6867284257794699,
+            "no_skill_average_precision": 0.052158273381294966,
+            "confusion_matrix": [
+              [
+                1701,
+                407
+              ],
+              [
+                29,
+                87
+              ]
+            ],
+            "negative_count": 2108,
+            "positive_count": 116
+          }
+        ],
+        "selected_threshold": 0.4
+      },
+      "v2": {
+        "features": [
+          "transaction_count_15m",
+          "failure_rate_15m",
+          "avg_latency_ms_15m",
+          "p95_latency_ms_15m",
+          "baseline_failure_rate",
+          "baseline_avg_latency_ms",
+          "failure_rate_60m",
+          "avg_latency_ms_60m",
+          "failure_rate_ratio",
+          "latency_ratio"
+        ],
+        "metrics": [
+          {
+            "threshold": 0.5,
+            "accuracy": 0.9262589928057554,
+            "precision": 0.38571428571428573,
+            "recall": 0.6982758620689655,
+            "f1": 0.49693251533742333,
+            "average_precision": 0.6715344547303549,
+            "no_skill_average_precision": 0.052158273381294966,
+            "confusion_matrix": [
+              [
+                1979,
+                129
+              ],
+              [
+                35,
+                81
+              ]
+            ],
+            "negative_count": 2108,
+            "positive_count": 116
+          }
+        ],
+        "selected_threshold": 0.5
+      }
+    }
+  }
+}

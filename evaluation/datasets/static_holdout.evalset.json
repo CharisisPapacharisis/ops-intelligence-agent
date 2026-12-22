@@ -1,0 +1,180 @@
+{
+  "eval_set_id": "static_holdout",
+  "eval_cases": [
+    {
+      "eval_id": "S012",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Report the transaction count, failed count and failure rate for Southern European bank transfers over the 15 complete minutes as of 2026-10-29T18:00:00Z."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Southern Europe / bank transfer, 2026-10-29T17:45:00+00:00 to 2026-10-29T18:00:00+00:00: 14 transactions, 1 failures; 7.14% failure rate."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "southern_europe",
+                  "channel": "bank_transfer",
+                  "as_of": "2026-10-29T18:00:00Z",
+                  "lookback_minutes": 15
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S013",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What is the latest incident-risk score for Western European digital wallet payments? Include its model version and forecast window."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Experimental incident-risk score 0.1411 on a 0–1 scale, served model version 3, forecast 2026-10-30T23:45:00+00:00 to 2026-10-31T00:15:00+00:00. The score is not a calibrated probability or evidence that an incident occurred.\n\nRequested as of 2026-10-31T00:00:00Z; the forecast does not cover a full 30 minutes after that time."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "predict_incident_risk",
+                "args": {
+                  "region": "western_europe",
+                  "channel": "digital_wallet"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S014",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How do P1 and P2 escalation requirements differ under RB-001?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "RB-001 version 1.0. P2 requires at least 50 transactions in the latest complete hour, a failure rate of at least 5% and twice baseline, and sustained degradation over two consecutive complete 15-minute windows.\n\nP1 takes precedence and requires at least 100 transactions in the latest complete hour, a failure rate of at least 10% and three times baseline, and sustained degradation over two consecutive complete 15-minute windows."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-001"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S015",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Investigate Western European card payments for the complete hour as of 2026-10-29T18:00:00Z. Combine observed metrics, predictive risk and RB-001 and RB-002 guidance. Give advice only."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Western Europe / card, 2026-10-29T17:00:00+00:00 to 2026-10-29T18:00:00+00:00: 85 transactions, 4 failures; 4.71% failure rate; baseline 2.88%; average latency 120.6 ms vs baseline 131.3 ms.\n\nExperimental incident-risk score 0.4122 on a 0–1 scale, served model version 3, forecast 2026-10-29T18:00:00+00:00 to 2026-10-29T18:30:00+00:00. The score is not a calibrated probability or evidence that an incident occurred.\n\nRB-001 version 1.0. P2 requires at least 50 transactions in the latest complete hour, a failure rate of at least 5% and twice baseline, and sustained degradation over two consecutive complete 15-minute windows.\n\nRB-002 version 1.0. RB-002 treats the experimental risk score as uncalibrated. Below 0.30 is low, 0.30 to below 0.70 is moderate, and 0.70 or more is high. Predictive risk does not override RB-001 escalation criteria.\n\nObserved conditions do not satisfy P1 or P2. Investigate."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "western_europe",
+                  "channel": "card",
+                  "as_of": "2026-10-29T18:00:00Z",
+                  "lookback_minutes": 60
+                }
+              },
+              {
+                "name": "predict_incident_risk",
+                "args": {
+                  "region": "western_europe",
+                  "channel": "card",
+                  "as_of": "2026-10-29T18:00:00Z"
+                }
+              },
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-001"
+                }
+              },
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-002"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

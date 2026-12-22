@@ -1,0 +1,30 @@
+# Vertex AI training job for model v1. Both model versions use the same trainer image.
+# For a new sandbox, update the service account, image, and Cloud Storage paths together.
+# Choose a fresh output prefix for each training run.
+
+serviceAccount: ops-ml-training@ops-intelligence-agent.iam.gserviceaccount.com
+
+workerPoolSpecs:
+  - machineSpec:
+      machineType: n1-standard-4
+
+    replicaCount: 1
+
+    containerSpec:
+      imageUri: europe-west1-docker.pkg.dev/ops-intelligence-agent/ops-ml/trainer:v1
+
+      args:
+        - "--model-version"
+        - "v1"
+
+        - "--train-csv"
+        - "gs://ops-intelligence-agent-ops-artifacts/training/dataset-v1/train.csv"
+
+        - "--validation-csv"
+        - "gs://ops-intelligence-agent-ops-artifacts/training/dataset-v1/validation.csv"
+
+        - "--output"
+        - "gs://ops-intelligence-agent-ops-artifacts/models/v1/run-001/"
+
+scheduling:
+  timeout: "1800s"

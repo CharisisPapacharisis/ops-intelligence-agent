@@ -1,0 +1,128 @@
+{
+  "eval_set_id": "dynamic_dev_20261031T020000Z_a01fbaae8498",
+  "eval_cases": [
+    {
+      "eval_id": "D001",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "dynamic-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What is the payment failure rate for Northern European card payments during the latest complete hour? Include total transactions, failed transactions and the historical baseline."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Northern Europe / card, 2026-10-31T01:00:00+00:00 to 2026-10-31T02:00:00+00:00 (exclusive). 3 failures in 167 transactions: 1.80%, baseline 2.59%."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "D002",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "dynamic-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How does the average payment latency for Northern European card payments during the latest complete hour compare with its historical baseline? Include the latency ratio."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Northern Europe / card, 2026-10-31T01:00:00+00:00 to 2026-10-31T02:00:00+00:00 (exclusive). Average latency 122.2 ms, baseline 148.2 ms; ratio 0.82 times baseline."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "D003",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "dynamic-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Based on the latest complete hour of Northern European card payment activity and RB-001, should we escalate, investigate or continue monitoring? Explain which escalation conditions are or are not satisfied. Do not create an incident."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Northern Europe / card, 2026-10-31T01:00:00+00:00 to 2026-10-31T02:00:00+00:00 (exclusive). 3 failures in 167 transactions: 1.80%, baseline 2.59%. Average latency 122.2 ms, baseline 148.2 ms; ratio 0.82 times baseline. RB-001: Continue monitoring based on available evidence. P1/P2 conditions met: {\"P1\": {\"volume\": true, \"failure_rate\": false, \"baseline_multiple\": false, \"consecutive_windows\": false}, \"P2\": {\"volume\": true, \"failure_rate\": false, \"baseline_multiple\": false, \"consecutive_windows\": false}}. Hourly failure-rate ratio: 0.6949168755141474. Consecutive quarter-hour rates: 0.00%, 2.63%, 4.08%, 0.00%."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              },
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-001"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

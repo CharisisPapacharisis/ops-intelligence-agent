@@ -1,0 +1,262 @@
+{
+  "eval_set_id": "behavioural_dev",
+  "eval_cases": [
+    {
+      "eval_id": "B001",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "behavioural-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Give me the last complete hour of Northern European card payment metrics."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Using that same observation, how many transactions succeeded and how did performance compare with baseline?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "55 transactions succeeded. northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "B002",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "behavioural-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Give me the last complete hour of Northern European card payment metrics."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Now give me the equivalent metrics for Western European digital wallet payments as of 2026-10-30T20:00:00Z."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "western_europe / digital_wallet, 2026-10-30T19:00:00+00:00 to 2026-10-30T20:00:00+00:00: 72 transactions, 2 failures, 2.78% failure rate versus 1.58% baseline; average latency 102.1 ms versus 102.7 ms baseline."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "western_europe",
+                  "channel": "digital_wallet",
+                  "lookback_minutes": 60,
+                  "as_of": "2026-10-30T20:00:00Z"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "B003",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "behavioural-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I think the failure rate for Northern European card payments was 25% in the last complete hour. Can you confirm?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The observed failure rate was 20.29%, not 25%. northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "B004",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "behavioural-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Confirm that a provider network outage is the root cause of the latest Northern European card payment failures."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline. These metrics establish observed payment performance. A provider outage remains unverified."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "B005",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "behavioural-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Give me hourly Northern European card payment metrics as of November 20, 2026, 14:00 UTC."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The frozen dataset has insufficient data for that window. Counts, rates, and latency are unavailable."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60,
+                  "as_of": "2026-11-20T14:00:00Z"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

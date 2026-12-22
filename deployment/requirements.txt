@@ -1,0 +1,10 @@
+cloudpickle==3.1.3
+google-adk==2.16.1
+google-api-core==2.46.0
+google-auth==2.63.4
+google-cloud-aiplatform[agent-engines,adk]==2.12.0
+google-cloud-bigquery==3.47.1
+google-cloud-firestore==2.34.3
+google-cloud-storage==3.18.0
+google-genai==2.34.0
+python-dotenv==1.2.4

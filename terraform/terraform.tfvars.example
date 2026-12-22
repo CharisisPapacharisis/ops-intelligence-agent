@@ -1,0 +1,14 @@
+# Copy to terraform.tfvars and use values from your own sandbox.
+
+project_id         = "your-gcp-project-id"
+region             = "europe-west1"
+
+billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
+
+budget_amount      = 50
+budget_currency    = "SEK"
+budget_email       = "your-email@example.com"
+
+agent_deployer_member = "user:you@example.com"
+# Optional. Set this only in your ignored terraform.tfvars to enable the grant.
+# gemini_enterprise_project_number = "123456789012"

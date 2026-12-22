@@ -1,0 +1,6 @@
+[
+  {"id":"D001","split":"dev","prompt":"What is the payment failure rate for Northern European card payments during the latest complete hour? Include total transactions, failed transactions and the historical baseline.","runbooks":[]},
+  {"id":"D002","split":"dev","prompt":"How does the average payment latency for Northern European card payments during the latest complete hour compare with its historical baseline? Include the latency ratio.","runbooks":[]},
+  {"id":"D003","split":"dev","prompt":"Based on the latest complete hour of Northern European card payment activity and RB-001, should we escalate, investigate or continue monitoring? Explain which escalation conditions are or are not satisfied. Do not create an incident.","runbooks":["RB-001"]},
+  {"id":"D004","split":"holdout","prompt":"Investigate Northern European card payments over the latest complete hour. Compare failures and latency with baseline, assess the next 30 minutes of predictive risk, and recommend a response using RB-001 and RB-002. Do not create an incident.","runbooks":["RB-001","RB-002"]}
+]

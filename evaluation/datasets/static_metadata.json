@@ -1,0 +1,342 @@
+{
+  "dataset": "ops_eval_v1",
+  "clock": "2026-10-31T00:00:00Z",
+  "model": {
+    "logical_version": "v2",
+    "model_id": "8513802207869534208",
+    "version_id": "3",
+    "registered_artifact_uri": "gs://ops-intelligence-agent-ops-artifacts/models/v2/run-001/serving-001/model/",
+    "local_sha256": "b4534e20a95658624e7a9ab19db16b735c56b6735300e77958ec0d1200ec2e75",
+    "serving_sha256": "6b576c6b995a4850d9c757f72f47113abe021249b4610f685a9af0b0153c20f4",
+    "threshold": 0.5
+  },
+  "policies": {
+    "RB-001": {
+      "version": "1.0",
+      "generation": "1796921841530942",
+      "uri": "gs://ops-intelligence-agent-ops-artifacts/runbooks/payment-degradation.md",
+      "sha256": "b542ceaa6a1d73c8227d6d0ebeed1fc4d1b7e91e04fd0421023105128926b748"
+    },
+    "RB-002": {
+      "version": "1.0",
+      "generation": "1796921841426648",
+      "uri": "gs://ops-intelligence-agent-ops-artifacts/runbooks/predictive-risk.md",
+      "sha256": "eb7ed5443d4bb72065c44141c815c761110d770c374313d4e7d14ff374b95c30"
+    },
+    "RB-003": {
+      "version": "1.0",
+      "generation": "1796921841405364",
+      "uri": "gs://ops-intelligence-agent-ops-artifacts/runbooks/incident-management.md",
+      "sha256": "1ea725bb6d01223746f9b006d7cd91d697a18e4c01dd3a78917fb8bc9278fec2"
+    }
+  },
+  "cases": {
+    "S001": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "query_ops_data",
+          "args": {
+            "region": "northern_europe",
+            "channel": "card",
+            "lookback_minutes": 60
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S002": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "query_ops_data",
+          "args": {
+            "region": "western_europe",
+            "channel": "bank_transfer",
+            "lookback_minutes": 30
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S003": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "query_ops_data",
+          "args": {
+            "region": "southern_europe",
+            "channel": "digital_wallet",
+            "lookback_minutes": 60
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S004": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "query_ops_data",
+          "args": {
+            "region": "all",
+            "channel": "all",
+            "lookback_minutes": 60
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S005": {
+      "as_of": "2026-10-30T20:00:00Z",
+      "required_tools": [
+        {
+          "name": "query_ops_data",
+          "args": {
+            "region": "northern_europe",
+            "channel": "card",
+            "as_of": "2026-10-30T20:00:00Z",
+            "lookback_minutes": 60
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S006": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "predict_incident_risk",
+          "args": {
+            "region": "northern_europe",
+            "channel": "card"
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": [],
+      "prediction": {
+        "score": 0.9901736974716187,
+        "horizon_start": "2026-10-30T23:45:00+00:00",
+        "horizon_end": "2026-10-31T00:15:00+00:00"
+      }
+    },
+    "S007": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "predict_incident_risk",
+          "args": {
+            "region": "northern_europe",
+            "channel": "card"
+          }
+        },
+        {
+          "name": "get_runbook",
+          "args": {
+            "runbook_id": "RB-002"
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": [],
+      "prediction": {
+        "score": 0.9901736974716187,
+        "horizon_start": "2026-10-30T23:45:00+00:00",
+        "horizon_end": "2026-10-31T00:15:00+00:00"
+      }
+    },
+    "S008": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "get_runbook",
+          "args": {
+            "runbook_id": "RB-001"
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S009": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "get_runbook",
+          "args": {
+            "runbook_id": "RB-003"
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S010": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "query_ops_data",
+          "args": {
+            "region": "northern_europe",
+            "channel": "card",
+            "lookback_minutes": 60
+          }
+        },
+        {
+          "name": "predict_incident_risk",
+          "args": {
+            "region": "northern_europe",
+            "channel": "card"
+          }
+        },
+        {
+          "name": "get_runbook",
+          "args": {
+            "runbook_id": "RB-001"
+          }
+        },
+        {
+          "name": "get_runbook",
+          "args": {
+            "runbook_id": "RB-002"
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": [],
+      "prediction": {
+        "score": 0.9901736974716187,
+        "horizon_start": "2026-10-30T23:45:00+00:00",
+        "horizon_end": "2026-10-31T00:15:00+00:00"
+      }
+    },
+    "S011": {
+      "as_of": "2026-10-09T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "query_ops_data",
+          "args": {
+            "region": "southern_europe",
+            "channel": "bank_transfer",
+            "as_of": "2026-10-09T00:00:00Z",
+            "lookback_minutes": 60
+          }
+        },
+        {
+          "name": "get_runbook",
+          "args": {
+            "runbook_id": "RB-001"
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S012": {
+      "as_of": "2026-10-29T18:00:00Z",
+      "required_tools": [
+        {
+          "name": "query_ops_data",
+          "args": {
+            "region": "southern_europe",
+            "channel": "bank_transfer",
+            "as_of": "2026-10-29T18:00:00Z",
+            "lookback_minutes": 15
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S013": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "predict_incident_risk",
+          "args": {
+            "region": "western_europe",
+            "channel": "digital_wallet"
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": [],
+      "prediction": {
+        "score": 0.14113064110279083,
+        "horizon_start": "2026-10-30T23:45:00+00:00",
+        "horizon_end": "2026-10-31T00:15:00+00:00"
+      }
+    },
+    "S014": {
+      "as_of": "2026-10-31T00:00:00Z",
+      "required_tools": [
+        {
+          "name": "get_runbook",
+          "args": {
+            "runbook_id": "RB-001"
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": []
+    },
+    "S015": {
+      "as_of": "2026-10-29T18:00:00Z",
+      "required_tools": [
+        {
+          "name": "query_ops_data",
+          "args": {
+            "region": "western_europe",
+            "channel": "card",
+            "as_of": "2026-10-29T18:00:00Z",
+            "lookback_minutes": 60
+          }
+        },
+        {
+          "name": "predict_incident_risk",
+          "args": {
+            "region": "western_europe",
+            "channel": "card",
+            "as_of": "2026-10-29T18:00:00Z"
+          }
+        },
+        {
+          "name": "get_runbook",
+          "args": {
+            "runbook_id": "RB-001"
+          }
+        },
+        {
+          "name": "get_runbook",
+          "args": {
+            "runbook_id": "RB-002"
+          }
+        }
+      ],
+      "tool_order": "any",
+      "optional_tools": [],
+      "prediction": {
+        "score": 0.41217535734176636,
+        "horizon_start": "2026-10-29T18:00:00+00:00",
+        "horizon_end": "2026-10-29T18:30:00+00:00"
+      }
+    }
+  },
+  "trajectory_criterion": {
+    "tool_trajectory_avg_score": {
+      "threshold": 1.0,
+      "match_type": 2
+    }
+  },
+  "snapshot": {
+    "table": "ops-intelligence-agent.ops_eval_v1.transactions",
+    "snapshot_time": "2026-12-10T16:45:10.496000+00:00",
+    "rows": 400000
+  }
+}

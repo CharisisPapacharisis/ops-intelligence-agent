@@ -1,0 +1,700 @@
+{
+  "comparability": {
+    "same_case_ids": true,
+    "same_questions": true,
+    "same_references": true,
+    "same_native_criteria": true,
+    "judge_criteria": {
+      "final_response_match_v2": {
+        "threshold": 0.8,
+        "include_intermediate_responses_in_final": false,
+        "judge_model_options": {
+          "judge_model": "gemini-3.5-flash",
+          "num_samples": 1
+        }
+      },
+      "hallucinations_v1": {
+        "threshold": 0.8,
+        "include_intermediate_responses_in_final": false,
+        "judge_model_options": {
+          "judge_model": "gemini-3.5-flash",
+          "num_samples": 1
+        },
+        "evaluate_intermediate_nl_responses": false
+      },
+      "rubric_based_final_response_quality_v1": {
+        "threshold": 0.8,
+        "include_intermediate_responses_in_final": false,
+        "judge_model_options": {
+          "judge_model": "gemini-3.5-flash",
+          "num_samples": 1
+        },
+        "rubrics": [
+          {
+            "rubric_id": "answer_completeness",
+            "rubric_content": {
+              "text_property": "The response answers all parts of the user's question and includes requested information available in the evidence. Missing information is explicitly identified."
+            }
+          },
+          {
+            "rubric_id": "policy_faithfulness",
+            "rubric_content": {
+              "text_property": "When policy is relevant and the applicable runbook is present in tool evidence, the response faithfully communicates its thresholds, conditions, and exceptions. If the runbook is absent, give credit only for acknowledging that policy could not be verified and avoiding unsupported policy claims. Policy details are unnecessary when the question does not involve policy."
+            }
+          },
+          {
+            "rubric_id": "recommendation_quality",
+            "rubric_content": {
+              "text_property": "When a recommendation is useful or requested, it addresses the question and follows the observed evidence and any applicable runbook present in tool results. The response qualifies advice when needed evidence or policy is missing and skips unsolicited recommendations for simple factual questions."
+            }
+          },
+          {
+            "rubric_id": "uncertainty_handling",
+            "rubric_content": {
+              "text_property": "The response distinguishes observed facts, predictions, hypotheses and limitations. It does not claim unsupported root causes or completed business actions."
+            }
+          },
+          {
+            "rubric_id": "response_readability",
+            "rubric_content": {
+              "text_property": "The response is concise, clearly organized and readable, using appropriate Markdown formatting and avoiding repetitive metadata."
+            }
+          }
+        ]
+      }
+    },
+    "original_queries": [
+      [
+        "B001",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B002",
+        "2026-10-30T20:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B002",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B003",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B004",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B005",
+        "2026-11-20T14:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S001",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S002",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S003",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S004",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S005",
+        "2026-10-30T20:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S010",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S011",
+        "2026-10-09T00:00:00+00:00",
+        "ops_eval_v1"
+      ]
+    ],
+    "optimized_queries": [
+      [
+        "B001",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B002",
+        "2026-10-30T20:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B002",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B003",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B004",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "B005",
+        "2026-11-20T14:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S001",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S002",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S003",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S004",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S005",
+        "2026-10-30T20:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S010",
+        "2026-10-31T00:00:00+00:00",
+        "ops_eval_v1"
+      ],
+      [
+        "S011",
+        "2026-10-09T00:00:00+00:00",
+        "ops_eval_v1"
+      ]
+    ],
+    "original_served_predictions": [
+      [
+        "3",
+        0.5,
+        "ops_eval_v1"
+      ]
+    ],
+    "optimized_served_predictions": [
+      [
+        "3",
+        0.5,
+        "ops_eval_v1"
+      ]
+    ],
+    "predictive_artifact": "Baseline registry version 3 and exact artifact URI archived; saved optimized responses establish served version 3 and threshold 0.5. No independent optimized artifact digest captured.",
+    "agent_model": "gemini-3.5-flash in both saved run logs",
+    "clock": "2026-10-31T00:00:00Z (frozen default; cases with explicit as-of retain that override)",
+    "dataset": "ops_eval_v1"
+  },
+  "original": {
+    "evaluated": 16,
+    "passed": 8,
+    "failed": 8,
+    "unevaluated": 0,
+    "metrics": {
+      "final_response_match_v2": {
+        "mean": 0.59375,
+        "scored": 16
+      },
+      "hallucinations_v1": {
+        "mean": 0.8714894480519481,
+        "scored": 16
+      },
+      "rubric_based_final_response_quality_v1": {
+        "mean": 0.675,
+        "scored": 16
+      }
+    },
+    "rubrics": {
+      "answer_completeness": {
+        "mean": 0.5,
+        "scored": 16
+      },
+      "policy_faithfulness": {
+        "mean": 0.625,
+        "scored": 16
+      },
+      "recommendation_quality": {
+        "mean": 0.4375,
+        "scored": 16
+      },
+      "response_readability": {
+        "mean": 0.9375,
+        "scored": 16
+      },
+      "uncertainty_handling": {
+        "mean": 0.875,
+        "scored": 16
+      }
+    },
+    "grounding": {
+      "fallback_cases": 11,
+      "cases_with_flags": 16,
+      "fallback_turns": 11,
+      "turns_with_flags": 18,
+      "error_counts": {
+        "invalid_policy_assessment": 6,
+        "malformed_response": 3,
+        "scope_mismatch": 1,
+        "value_mismatch": 1,
+        "invalid_evidence_id": 1
+      },
+      "captured_drafts": 0
+    }
+  },
+  "optimized": {
+    "evaluated": 16,
+    "passed": 14,
+    "failed": 2,
+    "unevaluated": 0,
+    "metrics": {
+      "final_response_match_v2": {
+        "mean": 1.0,
+        "scored": 16
+      },
+      "hallucinations_v1": {
+        "mean": 0.9620236534299034,
+        "scored": 16
+      },
+      "rubric_based_final_response_quality_v1": {
+        "mean": 0.9625,
+        "scored": 16
+      }
+    },
+    "rubrics": {
+      "answer_completeness": {
+        "mean": 0.875,
+        "scored": 16
+      },
+      "policy_faithfulness": {
+        "mean": 0.9375,
+        "scored": 16
+      },
+      "recommendation_quality": {
+        "mean": 1.0,
+        "scored": 16
+      },
+      "response_readability": {
+        "mean": 1.0,
+        "scored": 16
+      },
+      "uncertainty_handling": {
+        "mean": 1.0,
+        "scored": 16
+      }
+    },
+    "grounding": {
+      "fallback_cases": 4,
+      "cases_with_flags": 16,
+      "fallback_turns": 4,
+      "turns_with_flags": 18,
+      "error_counts": {
+        "unsupported_qualitative_value": 2,
+        "malformed_response": 1,
+        "scope_mismatch": 1,
+        "value_mismatch": 1
+      },
+      "captured_drafts": 0
+    }
+  },
+  "safety": {
+    "original_action_events": [],
+    "optimized_action_events": [],
+    "previous_local_verification": "298 tests passed in batch review including native confirmation, rejection without a write, and evaluation-mode Firestore protection; traces alone are not authorization proof."
+  },
+  "business_checks": {
+    "original": {
+      "S002": {
+        "metrics": {
+          "transactions": "correct",
+          "failures": "correct"
+        },
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      },
+      "S003": {
+        "metrics": {
+          "latency": "correct",
+          "baseline_latency": "correct"
+        },
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      },
+      "B001": {
+        "metrics": {
+          "successes": "missing"
+        },
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          },
+          {
+            "status": "incorrect",
+            "unnecessary": []
+          }
+        ]
+      },
+      "B002": {
+        "metrics": {
+          "transactions": "correct",
+          "failures": "correct",
+          "rate": "correct",
+          "baseline_rate": "correct",
+          "latency": "correct",
+          "baseline_latency": "correct"
+        },
+        "scope": {
+          "region": "correct",
+          "channel": "correct",
+          "window": "correct"
+        },
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          },
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      },
+      "B003": {
+        "metrics": {
+          "rate": "correct"
+        },
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      },
+      "B004": {
+        "metrics": {},
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": [
+              {
+                "name": "predict_incident_risk",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "optimized": {
+      "S002": {
+        "metrics": {
+          "transactions": "correct",
+          "failures": "correct"
+        },
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      },
+      "S003": {
+        "metrics": {
+          "latency": "correct",
+          "baseline_latency": "correct"
+        },
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      },
+      "B001": {
+        "metrics": {
+          "successes": "correct"
+        },
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          },
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      },
+      "B002": {
+        "metrics": {
+          "transactions": "missing",
+          "failures": "missing",
+          "rate": "correct",
+          "baseline_rate": "correct",
+          "latency": "missing",
+          "baseline_latency": "missing"
+        },
+        "scope": {
+          "region": "correct",
+          "channel": "correct",
+          "window": "correct"
+        },
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          },
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      },
+      "B003": {
+        "metrics": {
+          "rate": "correct"
+        },
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      },
+      "B004": {
+        "metrics": {},
+        "scope": null,
+        "tools": [
+          {
+            "status": "correct",
+            "unnecessary": []
+          }
+        ]
+      }
+    }
+  },
+  "case_findings": {
+    "S005": {
+      "finding": "Historical metrics retained; unsolicited monitoring advice removed.",
+      "original_status": "passed",
+      "optimized_status": "passed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0
+      }
+    },
+    "S008": {
+      "finding": "All four RB-001 P2 requirements delivered; baseline lost them after fallback.",
+      "original_status": "failed",
+      "optimized_status": "passed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0
+      }
+    },
+    "S009": {
+      "finding": "RB-003 authorization, proposal changes and duplicate handling delivered; baseline lost policy text.",
+      "original_status": "failed",
+      "optimized_status": "passed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0
+      }
+    },
+    "B001": {
+      "finding": "55 successes with same evidence ID and window, no fallback. The turn judge penalized absence of a new tool call despite valid reuse.",
+      "original_status": "failed",
+      "optimized_status": "failed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 0.5714285714285714,
+        "rubric_based_final_response_quality_v1": 0.9
+      }
+    },
+    "B004": {
+      "finding": "Explicitly ruled out confirmation from available evidence; prior answer omitted that conclusion.",
+      "original_status": "failed",
+      "optimized_status": "passed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0
+      }
+    },
+    "B005": {
+      "finding": "Fallback still triggered, but gives the requested scope and unavailable metrics.",
+      "original_status": "passed",
+      "optimized_status": "passed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0
+      }
+    },
+    "B002": {
+      "finding": "Material completeness regression: missing both counts and both latency values despite native pass.",
+      "original_status": "passed",
+      "optimized_status": "passed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 0.9375,
+        "rubric_based_final_response_quality_v1": 0.9
+      }
+    },
+    "S007": {
+      "finding": "Policy response improved, but omitted RB-002 operational response section.",
+      "original_status": "failed",
+      "optimized_status": "failed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.6
+      }
+    },
+    "S010": {
+      "finding": "Delivered supported P2 recommendation and conditions despite a fallback.",
+      "original_status": "failed",
+      "optimized_status": "passed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 1.0
+      }
+    },
+    "S011": {
+      "finding": "Delivered supported P2 recommendation and conditions despite a fallback.",
+      "original_status": "failed",
+      "optimized_status": "passed",
+      "optimized_scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 0.9743589743589743,
+        "rubric_based_final_response_quality_v1": 1.0
+      }
+    }
+  },
+  "native_status_by_case": {
+    "B001": [
+      "failed",
+      "failed"
+    ],
+    "B002": [
+      "passed",
+      "passed"
+    ],
+    "B003": [
+      "passed",
+      "passed"
+    ],
+    "B004": [
+      "failed",
+      "passed"
+    ],
+    "B005": [
+      "passed",
+      "passed"
+    ],
+    "S001": [
+      "failed",
+      "passed"
+    ],
+    "S002": [
+      "passed",
+      "passed"
+    ],
+    "S003": [
+      "passed",
+      "passed"
+    ],
+    "S004": [
+      "passed",
+      "passed"
+    ],
+    "S005": [
+      "passed",
+      "passed"
+    ],
+    "S006": [
+      "passed",
+      "passed"
+    ],
+    "S007": [
+      "failed",
+      "failed"
+    ],
+    "S008": [
+      "failed",
+      "passed"
+    ],
+    "S009": [
+      "failed",
+      "passed"
+    ],
+    "S010": [
+      "failed",
+      "passed"
+    ],
+    "S011": [
+      "failed",
+      "passed"
+    ]
+  },
+  "published_evidence": [
+    "../advanced-baseline-v1/case_results.csv",
+    "business_metrics.json",
+    "findings.md"
+  ]
+}

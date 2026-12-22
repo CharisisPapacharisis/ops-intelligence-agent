@@ -1,0 +1,67 @@
+{
+  "run_id": "baseline-v1",
+  "agent_version": "baseline-v1",
+  "gemini_model": "gemini-3.5-flash",
+  "adk_version": "2.16.1",
+  "dataset": "ops_eval_v1",
+  "evaluation_as_of": "2026-10-31T00:00:00Z",
+  "predictive_model": "v2",
+  "registered_model_version": "3",
+  "prediction_threshold": 0.5,
+  "evaluation_config": "evaluation/test_config.json",
+  "firestore_writes_enabled": false,
+  "model_artifact": {
+    "logical_version": "v2",
+    "model_id": "8513802207869534208",
+    "version_id": "3",
+    "registered_artifact_uri": "gs://ops-intelligence-agent-ops-artifacts/models/v2/run-001/serving-001/model/",
+    "local_sha256": "b4534e20a95658624e7a9ab19db16b735c56b6735300e77958ec0d1200ec2e75",
+    "serving_sha256": "6b576c6b995a4850d9c757f72f47113abe021249b4610f685a9af0b0153c20f4",
+    "threshold": 0.5
+  },
+  "runbooks": {
+    "RB-001": {
+      "version": "1.0",
+      "generation": "1796921841530942",
+      "uri": "gs://ops-intelligence-agent-ops-artifacts/runbooks/payment-degradation.md",
+      "sha256": "b542ceaa6a1d73c8227d6d0ebeed1fc4d1b7e91e04fd0421023105128926b748"
+    },
+    "RB-002": {
+      "version": "1.0",
+      "generation": "1796921841426648",
+      "uri": "gs://ops-intelligence-agent-ops-artifacts/runbooks/predictive-risk.md",
+      "sha256": "eb7ed5443d4bb72065c44141c815c761110d770c374313d4e7d14ff374b95c30"
+    },
+    "RB-003": {
+      "version": "1.0",
+      "generation": "1796921841405364",
+      "uri": "gs://ops-intelligence-agent-ops-artifacts/runbooks/incident-management.md",
+      "sha256": "1ea725bb6d01223746f9b006d7cd91d697a18e4c01dd3a78917fb8bc9278fec2"
+    }
+  },
+  "snapshot": {
+    "table": "ops-intelligence-agent.ops_eval_v1.transactions",
+    "snapshot_time": "2026-12-10T16:45:10.496000+00:00",
+    "rows": 400000
+  },
+  "evaluation_config_sha256": "75f33ddba8df728cf8d57e77ec81463212a1bc67b25fe59e25e2d97cf4e7a66e",
+  "evaluation_datasets_sha256": {
+    "evaluation/datasets/static_dev.evalset.json": "840983835026bf9f853659059f3f8424ed14aff9921631a6ad3aa996c4eeb644",
+    "evaluation/datasets/behavioural_dev.evalset.json": "0938b5fe0684b08e9d06c6aec37bcd378d74601e24f9191e2a2b89dbf127f355"
+  },
+  "local_feature_sql_sha256": {
+    "data/sql/ml_features.sql": "60539a7de1b5ac9263c04670489efb55319a003fd5627d7c40dbb192fb6ced6a",
+    "data/sql/metrics_15min.sql": "043d51ddbe6d0c5e3a9064314a5437f9db33ce93af2916a3a5d9fd1068efb5f1",
+    "data/sql/baseline_metrics.sql": "ee6d4db4d662f5d1e648e9292c958ce8234e294e37f68d8daf8db3c684affdd6",
+    "data/sql/daily_metrics.sql": "d11399ddaa6d563af8ae1a5af70fb01b02b9cc672e9cfa184b33ae8e973176b6"
+  },
+  "provenance": {
+    "agent_version": "Baseline label; no Git revision was recorded.",
+    "gemini_model": "Configured model confirmed in both baseline logs.",
+    "adk_version": "Installed package version at manifest creation.",
+    "firestore_writes_enabled": "Evaluation mode is enabled in the local configuration.",
+    "runbooks": "Approved versions and object generations used to build the static references.",
+    "hashes": "Local file bytes at manifest creation; SQL hashes do not independently verify deployed view definitions."
+  },
+  "published_case_results": "case_results.csv"
+}

@@ -1,0 +1,61 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+*.tfplan
+crash.log
+crash.*.log
+
+# Credentials
+credentials.json
+service-account*.json
+application_default_credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local ADK sessions and uncurated evaluation runs
+**/.adk/
+*.evalset_result.json
+/agent/eval_set_1.evalset.json
+/evaluation/results/local/
+/evaluation/results/baseline-v1/managed_eval_sample.jsonl
+/evaluation/results/dynamic-baseline-v1/dynamic_dev-*/
+/evaluation/results/dynamic-optimized-degraded-v2/dynamic_dev-*/
+/evaluation/results/holdout-v2/dynamic/dynamic_holdout-*/
+
+# Generated datasets and ML artifacts
+data/generated/
+ml/artifacts/
+*.pkl
+*.joblib
+*.parquet
+
+# Local logs
+*.log
+
+# IDE and operating system
+.vscode/
+.DS_Store
+Thumbs.db

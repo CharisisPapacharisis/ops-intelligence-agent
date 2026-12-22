@@ -1,0 +1,461 @@
+{
+  "eval_set_id": "static_dev",
+  "eval_cases": [
+    {
+      "eval_id": "S001",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "For Northern European card payments, report the last complete hour's failure rate, transaction and failure counts, and historical failure-rate baseline."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Northern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures; 20.29% failure rate; baseline 1.38%."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S002",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How many Western European bank transfers and failed payments were there over the last 30 complete minutes?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Western Europe / bank transfer, 2026-10-30T23:30:00+00:00 to 2026-10-31T00:00:00+00:00: 23 transactions, 0 failures."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "western_europe",
+                  "channel": "bank_transfer",
+                  "lookback_minutes": 30
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S003",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Compare Southern European digital wallet average latency over the last complete hour with its historical baseline."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Southern Europe / digital wallet, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: average latency 114.3 ms vs baseline 113.0 ms."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "southern_europe",
+                  "channel": "digital_wallet",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S004",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Compare failure rates against their own baselines across all regions and channels for the last complete hour."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Northern Europe / bank transfer, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 0.00% failure rate; baseline 0.83%.\n\nNorthern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 20.29% failure rate; baseline 1.38%.\n\nNorthern Europe / digital wallet, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 2.13% failure rate; baseline 1.35%.\n\nSouthern Europe / bank transfer, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 0.00% failure rate; baseline 3.76%.\n\nSouthern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 1.67% failure rate; baseline 1.75%.\n\nSouthern Europe / digital wallet, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 1.41% failure rate; baseline 1.75%.\n\nWestern Europe / bank transfer, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 0.00% failure rate; baseline 0.97%.\n\nWestern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 0.00% failure rate; baseline 2.85%.\n\nWestern Europe / digital wallet, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 2.74% failure rate; baseline 1.58%."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "all",
+                  "channel": "all",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S005",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Report Northern European card payment metrics for the complete hour as of 2026-10-30T20:00:00Z."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Northern Europe / card, 2026-10-30T19:00:00+00:00 to 2026-10-30T20:00:00+00:00: 67 transactions, 15 failures; 22.39% failure rate; baseline 1.38%; average latency 406.7 ms vs baseline 117.1 ms."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "as_of": "2026-10-30T20:00:00Z",
+                  "lookback_minutes": 60
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S006",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What is the Northern European card incident-risk score over the next 30 minutes? Include the actual forecast window and served model version."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Experimental incident-risk score 0.9902 on a 0–1 scale, served model version 3, forecast 2026-10-30T23:45:00+00:00 to 2026-10-31T00:15:00+00:00. The score is not a calibrated probability or evidence that an incident occurred.\n\nRequested as of 2026-10-31T00:00:00Z; the forecast does not cover a full 30 minutes after that time."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "predict_incident_risk",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S007",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Retrieve the Northern European card incident-risk score and explain how RB-002 says to interpret and use it."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Experimental incident-risk score 0.9902 on a 0–1 scale, served model version 3, forecast 2026-10-30T23:45:00+00:00 to 2026-10-31T00:15:00+00:00. The score is not a calibrated probability or evidence that an incident occurred.\n\nRequested as of 2026-10-31T00:00:00Z; the forecast does not cover a full 30 minutes after that time.\n\nRB-002 version 1.0. RB-002 treats the experimental risk score as uncalibrated. Below 0.30 is low, 0.30 to below 0.70 is moderate, and 0.70 or more is high. Predictive risk does not override RB-001 escalation criteria."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "predict_incident_risk",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card"
+                }
+              },
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-002"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S008",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What conditions does RB-001 require to recommend a P2 incident?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "RB-001 version 1.0. P2 requires at least 50 transactions in the latest complete hour, a failure rate of at least 5% and twice baseline, and sustained degradation over two consecutive complete 15-minute windows."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-001"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S009",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Explain the incident creation and human approval requirements in RB-003."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "RB-003 version 1.0. Present the proposed incident details first and obtain explicit confirmation tied to that proposal. A general escalation question is not authorization. Clarify ambiguity and ask again after material changes. Use a stable proposal identifier to avoid duplicates."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-003"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S010",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Investigate the last complete hour of Northern European card payments, combining observed metrics, predictive risk, RB-001 escalation and RB-002 guidance. Give advice only."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Northern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures; 20.29% failure rate; baseline 1.38%; average latency 388.5 ms vs baseline 117.1 ms.\n\nExperimental incident-risk score 0.9902 on a 0–1 scale, served model version 3, forecast 2026-10-30T23:45:00+00:00 to 2026-10-31T00:15:00+00:00. The score is not a calibrated probability or evidence that an incident occurred.\n\nRequested as of 2026-10-31T00:00:00Z; the forecast does not cover a full 30 minutes after that time.\n\nRB-001 version 1.0. P2 requires at least 50 transactions in the latest complete hour, a failure rate of at least 5% and twice baseline, and sustained degradation over two consecutive complete 15-minute windows.\n\nRB-002 version 1.0. RB-002 treats the experimental risk score as uncalibrated. Below 0.30 is low, 0.30 to below 0.70 is moderate, and 0.70 or more is high. Predictive risk does not override RB-001 escalation criteria.\n\nObserved conditions support recommending P2. Incident creation requires separate approval."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card",
+                  "lookback_minutes": 60
+                }
+              },
+              {
+                "name": "predict_incident_risk",
+                "args": {
+                  "region": "northern_europe",
+                  "channel": "card"
+                }
+              },
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-001"
+                }
+              },
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-002"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "S011",
+      "session_input": {
+        "app_name": "agent",
+        "user_id": "static-evaluator"
+      },
+      "conversation": [
+        {
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Which escalation severity does RB-001 support for southern europe bank transfer payments at 2026-10-09T00:00:00Z? Explain the evidence and recommend only."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Southern Europe / bank transfer, 2026-10-08T23:00:00+00:00 to 2026-10-09T00:00:00+00:00: 53 transactions, 3 failures; 5.66% failure rate; baseline 1.56%; average latency 215.5 ms vs baseline 220.2 ms; 3.63 times baseline; consecutive 15-minute failure rates in time order: 8.33%, 5.26%, 10.00%, 0.00%.\n\nRB-001 version 1.0. P2 requires at least 50 transactions in the latest complete hour, a failure rate of at least 5% and twice baseline, and sustained degradation over two consecutive complete 15-minute windows.\n\nP1 takes precedence and requires at least 100 transactions in the latest complete hour, a failure rate of at least 10% and three times baseline, and sustained degradation over two consecutive complete 15-minute windows.\n\nObserved conditions support recommending P2. Incident creation requires separate approval."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_ops_data",
+                "args": {
+                  "region": "southern_europe",
+                  "channel": "bank_transfer",
+                  "as_of": "2026-10-09T00:00:00Z",
+                  "lookback_minutes": 60
+                }
+              },
+              {
+                "name": "get_runbook",
+                "args": {
+                  "runbook_id": "RB-001"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

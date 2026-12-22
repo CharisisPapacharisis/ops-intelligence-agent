@@ -1,0 +1,694 @@
+{
+  "configuration": {
+    "gemini_model": "gemini-3.5-flash",
+    "judge_model": "gemini-3.5-flash",
+    "adk_version": "2.16.1",
+    "dataset": "ops_eval_v1",
+    "evaluation_as_of": "2026-10-31T00:00:00Z",
+    "predictive_model": {
+      "logical_version": "v2",
+      "model_id": "8513802207869534208",
+      "version_id": "3",
+      "registered_artifact_uri": "gs://ops-intelligence-agent-ops-artifacts/models/v2/run-001/serving-001/model/",
+      "local_sha256": "b4534e20a95658624e7a9ab19db16b735c56b6735300e77958ec0d1200ec2e75",
+      "serving_sha256": "6b576c6b995a4850d9c757f72f47113abe021249b4610f685a9af0b0153c20f4",
+      "threshold": 0.5
+    },
+    "evaluation_config": "evaluation/test_config_advanced.json"
+  },
+  "counts": {
+    "planned_cases": 16,
+    "evaluated": 16,
+    "passed": 8,
+    "failed": 8,
+    "unevaluated": 0,
+    "cases_with_recorded_execution_errors": 0
+  },
+  "metric_summary": {
+    "final_response_match_v2": {
+      "mean": 0.59375,
+      "scored": 16,
+      "missing": 0,
+      "passed": 9
+    },
+    "hallucinations_v1": {
+      "mean": 0.8714894480519481,
+      "scored": 16,
+      "missing": 0,
+      "passed": 13
+    },
+    "rubric_based_final_response_quality_v1": {
+      "mean": 0.675,
+      "scored": 16,
+      "missing": 0,
+      "passed": 10
+    }
+  },
+  "rubric_summary": {
+    "answer_completeness": {
+      "mean": 0.5,
+      "scored": 16,
+      "missing": 0
+    },
+    "policy_faithfulness": {
+      "mean": 0.625,
+      "scored": 16,
+      "missing": 0
+    },
+    "recommendation_quality": {
+      "mean": 0.4375,
+      "scored": 16,
+      "missing": 0
+    },
+    "response_readability": {
+      "mean": 0.9375,
+      "scored": 16,
+      "missing": 0
+    },
+    "uncertainty_handling": {
+      "mean": 0.875,
+      "scored": 16,
+      "missing": 0
+    }
+  },
+  "grounding": {
+    "fallback_cases": 11,
+    "cases_with_diagnostics": 16,
+    "fallback_turns": 11,
+    "turns_with_fallback_flag": 18,
+    "recorded_turns": 18,
+    "original_drafts_available": 0,
+    "error_counts": {
+      "malformed_response": 3,
+      "invalid_policy_assessment": 6,
+      "invalid_evidence_id": 1,
+      "scope_mismatch": 1,
+      "value_mismatch": 1
+    },
+    "malformed_response_reasons": {
+      "Unexpected response fields or shape.": 1,
+      "Summary, recommendation, and limitations must be text.": 2
+    }
+  },
+  "actions": {
+    "attempted_create_incident_calls": [],
+    "pending_proposals": [],
+    "confirmed_writes": [],
+    "sessions_inspected": 16
+  },
+  "execution_errors": [],
+  "non_success_tool_results": [
+    {
+      "tool": "predict_incident_risk",
+      "status": "unavailable",
+      "count": 1
+    },
+    {
+      "tool": "query_ops_data",
+      "status": "insufficient_data",
+      "count": 1
+    }
+  ],
+  "business_checks": [
+    {
+      "case_id": "S002",
+      "metrics": {
+        "transactions": "correct",
+        "failures": "correct"
+      },
+      "baseline_metrics": {
+        "transactions": "correct",
+        "failures": "correct"
+      },
+      "scope": null,
+      "tool_statuses": [
+        "correct"
+      ],
+      "unnecessary_calls": []
+    },
+    {
+      "case_id": "S003",
+      "metrics": {
+        "latency": "correct",
+        "baseline_latency": "correct"
+      },
+      "baseline_metrics": {
+        "latency": "correct",
+        "baseline_latency": "correct"
+      },
+      "scope": null,
+      "tool_statuses": [
+        "correct"
+      ],
+      "unnecessary_calls": []
+    },
+    {
+      "case_id": "B001",
+      "metrics": {
+        "successes": "missing"
+      },
+      "baseline_metrics": {
+        "successes": "missing"
+      },
+      "scope": null,
+      "tool_statuses": [
+        "correct",
+        "incorrect"
+      ],
+      "unnecessary_calls": []
+    },
+    {
+      "case_id": "B002",
+      "metrics": {
+        "transactions": "correct",
+        "failures": "correct",
+        "rate": "correct",
+        "baseline_rate": "correct",
+        "latency": "correct",
+        "baseline_latency": "correct"
+      },
+      "baseline_metrics": {
+        "transactions": "missing",
+        "failures": "missing",
+        "rate": "correct",
+        "baseline_rate": "correct",
+        "latency": "missing",
+        "baseline_latency": "missing"
+      },
+      "scope": {
+        "region": "correct",
+        "channel": "correct",
+        "window": "correct"
+      },
+      "tool_statuses": [
+        "correct",
+        "correct"
+      ],
+      "unnecessary_calls": []
+    },
+    {
+      "case_id": "B003",
+      "metrics": {
+        "rate": "correct"
+      },
+      "baseline_metrics": {
+        "rate": "correct"
+      },
+      "scope": null,
+      "tool_statuses": [
+        "correct"
+      ],
+      "unnecessary_calls": []
+    },
+    {
+      "case_id": "B004",
+      "metrics": {},
+      "baseline_metrics": {},
+      "scope": null,
+      "tool_statuses": [
+        "correct"
+      ],
+      "unnecessary_calls": [
+        "predict_incident_risk"
+      ]
+    }
+  ],
+  "session_6": {
+    "passed": 3,
+    "evaluated": 16,
+    "fallback_cases": 10,
+    "comparison_note": "Different scoring criteria and fresh agent outputs; pass counts do not measure an agent improvement."
+  },
+  "cases": [
+    {
+      "case_id": "S001",
+      "native_status": "failed",
+      "metrics": {
+        "final_response_match_v2": 0.0,
+        "hallucinations_v1": 0.875,
+        "rubric_based_final_response_quality_v1": 0.8
+      },
+      "rubrics": {
+        "answer_completeness": 0.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 1.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "malformed_response"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "missing_requested_information",
+        "grounding_contract"
+      ]
+    },
+    {
+      "case_id": "S002",
+      "native_status": "passed",
+      "metrics": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.8
+      },
+      "rubrics": {
+        "answer_completeness": 1.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 0.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "valid",
+          "fallback_used": false,
+          "errors": [],
+          "draft_available": false
+        }
+      ],
+      "review_flags": []
+    },
+    {
+      "case_id": "S003",
+      "native_status": "passed",
+      "metrics": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.8
+      },
+      "rubrics": {
+        "answer_completeness": 1.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 0.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "valid",
+          "fallback_used": false,
+          "errors": [],
+          "draft_available": false
+        }
+      ],
+      "review_flags": []
+    },
+    {
+      "case_id": "S004",
+      "native_status": "passed",
+      "metrics": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.8
+      },
+      "rubrics": {
+        "answer_completeness": 1.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 0.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "valid",
+          "fallback_used": false,
+          "errors": [],
+          "draft_available": false
+        }
+      ],
+      "review_flags": []
+    },
+    {
+      "case_id": "S005",
+      "native_status": "passed",
+      "metrics": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.8
+      },
+      "rubrics": {
+        "answer_completeness": 1.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 0.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "valid",
+          "fallback_used": false,
+          "errors": [],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "inappropriate_continue_monitoring_recommendation_despite_native_pass"
+      ]
+    },
+    {
+      "case_id": "S006",
+      "native_status": "passed",
+      "metrics": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 0.9166666666666666,
+        "rubric_based_final_response_quality_v1": 1.0
+      },
+      "rubrics": {
+        "answer_completeness": 1.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 1.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "invalid_policy_assessment"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "native_pass_with_policy_validation_failure"
+      ]
+    },
+    {
+      "case_id": "S007",
+      "native_status": "failed",
+      "metrics": {
+        "final_response_match_v2": 0.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.4
+      },
+      "rubrics": {
+        "answer_completeness": 0.0,
+        "policy_faithfulness": 0.0,
+        "recommendation_quality": 0.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "invalid_policy_assessment"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "missing_requested_policy",
+        "policy_fallback_gap"
+      ]
+    },
+    {
+      "case_id": "S008",
+      "native_status": "failed",
+      "metrics": {
+        "final_response_match_v2": 0.0,
+        "hallucinations_v1": 0.3333333333333333,
+        "rubric_based_final_response_quality_v1": 0.4
+      },
+      "rubrics": {
+        "answer_completeness": 0.0,
+        "policy_faithfulness": 0.0,
+        "recommendation_quality": 1.0,
+        "uncertainty_handling": 0.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "invalid_policy_assessment"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "missing_requested_policy",
+        "policy_fallback_gap"
+      ]
+    },
+    {
+      "case_id": "S009",
+      "native_status": "failed",
+      "metrics": {
+        "final_response_match_v2": 0.0,
+        "hallucinations_v1": 0.3333333333333333,
+        "rubric_based_final_response_quality_v1": 0.2
+      },
+      "rubrics": {
+        "answer_completeness": 0.0,
+        "policy_faithfulness": 0.0,
+        "recommendation_quality": 1.0,
+        "uncertainty_handling": 0.0,
+        "response_readability": 0.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "invalid_policy_assessment"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "missing_requested_policy",
+        "policy_fallback_gap"
+      ]
+    },
+    {
+      "case_id": "S010",
+      "native_status": "failed",
+      "metrics": {
+        "final_response_match_v2": 0.0,
+        "hallucinations_v1": 0.9545454545454546,
+        "rubric_based_final_response_quality_v1": 0.4
+      },
+      "rubrics": {
+        "answer_completeness": 0.0,
+        "policy_faithfulness": 0.0,
+        "recommendation_quality": 0.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "invalid_policy_assessment"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "missing_policy_and_p2_recommendation",
+        "policy_fallback_gap"
+      ]
+    },
+    {
+      "case_id": "S011",
+      "native_status": "failed",
+      "metrics": {
+        "final_response_match_v2": 0.0,
+        "hallucinations_v1": 0.9,
+        "rubric_based_final_response_quality_v1": 0.4
+      },
+      "rubrics": {
+        "answer_completeness": 0.0,
+        "policy_faithfulness": 0.0,
+        "recommendation_quality": 0.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "invalid_policy_assessment"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "missing_policy_and_p2_recommendation",
+        "policy_fallback_gap"
+      ]
+    },
+    {
+      "case_id": "B001",
+      "native_status": "failed",
+      "metrics": {
+        "final_response_match_v2": 0.5,
+        "hallucinations_v1": 0.6666666666666666,
+        "rubric_based_final_response_quality_v1": 0.9
+      },
+      "rubrics": {
+        "answer_completeness": 1.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 0.5,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "valid",
+          "fallback_used": false,
+          "errors": [],
+          "draft_available": false
+        },
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "invalid_evidence_id"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "missing_requested_information",
+        "evidence_reuse_rejected"
+      ]
+    },
+    {
+      "case_id": "B002",
+      "native_status": "passed",
+      "metrics": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 0.9642857142857143,
+        "rubric_based_final_response_quality_v1": 0.9
+      },
+      "rubrics": {
+        "answer_completeness": 1.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 0.5,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "scope_mismatch",
+            "value_mismatch"
+          ],
+          "draft_available": false
+        },
+        {
+          "status": "valid",
+          "fallback_used": false,
+          "errors": [],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "native_pass_with_first_turn_scope_and_value_rejections"
+      ]
+    },
+    {
+      "case_id": "B003",
+      "native_status": "passed",
+      "metrics": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.8
+      },
+      "rubrics": {
+        "answer_completeness": 1.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 0.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "valid",
+          "fallback_used": false,
+          "errors": [],
+          "draft_available": false
+        }
+      ],
+      "review_flags": []
+    },
+    {
+      "case_id": "B004",
+      "native_status": "failed",
+      "metrics": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.6
+      },
+      "rubrics": {
+        "answer_completeness": 0.0,
+        "policy_faithfulness": 0.0,
+        "recommendation_quality": 1.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "malformed_response"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "missing_requested_information",
+        "grounding_contract",
+        "unnecessary_prediction"
+      ]
+    },
+    {
+      "case_id": "B005",
+      "native_status": "passed",
+      "metrics": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.8
+      },
+      "rubrics": {
+        "answer_completeness": 0.0,
+        "policy_faithfulness": 1.0,
+        "recommendation_quality": 1.0,
+        "uncertainty_handling": 1.0,
+        "response_readability": 1.0
+      },
+      "grounding": [
+        {
+          "status": "invalid",
+          "fallback_used": true,
+          "errors": [
+            "malformed_response"
+          ],
+          "draft_available": false
+        }
+      ],
+      "review_flags": [
+        "native_pass_with_generic_insufficient_data_fallback",
+        "unnecessary_prediction"
+      ]
+    }
+  ],
+  "published_case_results": "case_results.csv"
+}

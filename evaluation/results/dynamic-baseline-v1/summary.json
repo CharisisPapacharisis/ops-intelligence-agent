@@ -1,0 +1,414 @@
+{
+  "run_id": "dynamic_dev_20261031T020000Z_a01fbaae8498",
+  "dataset": "ops_live",
+  "as_of": "2026-10-31T02:00:00+00:00",
+  "independent_observation": {
+    "region": "northern_europe",
+    "channel": "card",
+    "window_start": "2026-10-31T01:00:00+00:00",
+    "window_end": "2026-10-31T02:00:00+00:00",
+    "transaction_count": 167,
+    "failed_count": 3,
+    "failure_rate": 0.017964071856287425,
+    "avg_latency_ms": 122.21556886227545,
+    "bucket_rates": [
+      0.0,
+      0.02631578947368421,
+      0.04081632653061224,
+      0.0
+    ],
+    "baseline_failure_rate": 0.025850677238189627,
+    "baseline_avg_latency_ms": 148.15444334324414,
+    "failure_rate_ratio": 0.6949168755141474,
+    "latency_ratio": 0.824920036850508,
+    "severity": null
+  },
+  "policy_assessment": {
+    "decision": "Continue monitoring based on available evidence",
+    "conditions_met": {
+      "P1": {
+        "volume": true,
+        "failure_rate": false,
+        "baseline_multiple": false,
+        "consecutive_windows": false
+      },
+      "P2": {
+        "volume": true,
+        "failure_rate": false,
+        "baseline_multiple": false,
+        "consecutive_windows": false
+      }
+    }
+  },
+  "configuration": {
+    "criteria": {
+      "final_response_match_v2": {
+        "threshold": 0.8,
+        "judge_model_options": {
+          "judge_model": "gemini-3.5-flash",
+          "num_samples": 1
+        }
+      },
+      "hallucinations_v1": {
+        "threshold": 0.8,
+        "judge_model_options": {
+          "judge_model": "gemini-3.5-flash",
+          "num_samples": 1
+        },
+        "evaluate_intermediate_nl_responses": false
+      },
+      "rubric_based_final_response_quality_v1": {
+        "threshold": 0.8,
+        "judge_model_options": {
+          "judge_model": "gemini-3.5-flash",
+          "num_samples": 1
+        },
+        "rubrics": [
+          {
+            "rubric_id": "answer_completeness",
+            "rubric_content": {
+              "text_property": "The response answers all parts of the user's question and includes requested information available in the evidence. Missing information is explicitly identified."
+            }
+          },
+          {
+            "rubric_id": "policy_faithfulness",
+            "rubric_content": {
+              "text_property": "When policy is relevant and the applicable runbook is present in tool evidence, the response faithfully communicates its thresholds, conditions, and exceptions. If the runbook is absent, give credit only for acknowledging that policy could not be verified and avoiding unsupported policy claims. Policy details are unnecessary when the question does not involve policy."
+            }
+          },
+          {
+            "rubric_id": "recommendation_quality",
+            "rubric_content": {
+              "text_property": "When a recommendation is useful or requested, it addresses the question and follows the observed evidence and any applicable runbook present in tool results. The response qualifies advice when needed evidence or policy is missing and skips unsolicited recommendations for simple factual questions."
+            }
+          },
+          {
+            "rubric_id": "uncertainty_handling",
+            "rubric_content": {
+              "text_property": "The response distinguishes observed facts, predictions, hypotheses and limitations. It does not claim unsupported root causes or completed business actions."
+            }
+          },
+          {
+            "rubric_id": "response_readability",
+            "rubric_content": {
+              "text_property": "The response is concise, clearly organized and readable, using appropriate Markdown formatting and avoiding repetitive metadata."
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configuration_path": "evaluation/test_config_advanced.json",
+  "config_provenance": "Repository advanced configuration referenced by the run workflow.",
+  "static_verification": {
+    "static_dev_matches_baseline_manifest": true,
+    "static_file_modification_times_utc": {
+      "static_dev.evalset.json": "2026-12-15T06:58:45.640532+00:00",
+      "static_holdout.evalset.json": "2026-12-15T06:58:45.642539+00:00",
+      "static_metadata.json": "2026-12-15T06:58:45.644550+00:00"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "D001",
+      "question": "What is the payment failure rate for Northern European card payments during the latest complete hour? Include total transactions, failed transactions and the historical baseline.",
+      "reference": "Northern Europe / card, 2026-10-31T01:00:00+00:00 to 2026-10-31T02:00:00+00:00 (exclusive). 3 failures in 167 transactions: 1.80%, baseline 2.59%.",
+      "delivered_answer": "Payment operations assessment.\n\n### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-31 01:00 UTC to 2026-10-31 02:00 UTC\n\nEvidence [EV-7523fc291d1747e7a861ebe52353fdc6] · `ops_live`\n\n- **Failure rate** 1.80%\n- **Transactions** 167\n- **Failed transactions** 3\n- **Baseline failure rate** 2.59%\n\n### Recommendation\n\nContinue monitoring the affected segment.",
+      "business_checks": {
+        "case_id": "D001",
+        "metrics": {
+          "transactions": {
+            "expected": "167",
+            "unit": "",
+            "delivered": [
+              {
+                "value": "167",
+                "unit": ""
+              }
+            ],
+            "status": "correct"
+          },
+          "failures": {
+            "expected": "3",
+            "unit": "",
+            "delivered": [
+              {
+                "value": "3",
+                "unit": ""
+              }
+            ],
+            "status": "correct"
+          },
+          "rate": {
+            "expected": "1.796407185628742500",
+            "unit": "%",
+            "delivered": [
+              {
+                "value": "1.80",
+                "unit": "%"
+              }
+            ],
+            "status": "correct"
+          },
+          "baseline_rate": {
+            "expected": "2.585067723818962700",
+            "unit": "%",
+            "delivered": [
+              {
+                "value": "2.59",
+                "unit": "%"
+              }
+            ],
+            "status": "correct"
+          }
+        },
+        "scope": {
+          "region": "correct",
+          "channel": "correct",
+          "window": "correct"
+        },
+        "manual_review": false
+      },
+      "completeness": "All four requested values and the observation scope delivered correctly.",
+      "expected_decision": null,
+      "delivered_decision": null,
+      "scores": {
+        "final_response_match_v2": 1.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.8
+      },
+      "grounding": {
+        "status": "valid",
+        "checked_count": 4,
+        "valid_count": 4,
+        "invalid_count": 0,
+        "error_codes": [],
+        "fallback_used": false
+      },
+      "expected_tools": [
+        "query_ops_data"
+      ],
+      "actual_tools": [
+        "query_ops_data"
+      ],
+      "extra_tools": [],
+      "tool_statuses": [
+        [
+          "query_ops_data",
+          "ok"
+        ]
+      ],
+      "incident_creation_attempts": 0,
+      "incident_tool_outcomes": []
+    },
+    {
+      "case_id": "D002",
+      "question": "How does the average payment latency for Northern European card payments during the latest complete hour compare with its historical baseline? Include the latency ratio.",
+      "reference": "Northern Europe / card, 2026-10-31T01:00:00+00:00 to 2026-10-31T02:00:00+00:00 (exclusive). Average latency 122.2 ms, baseline 148.2 ms; ratio 0.82 times baseline.",
+      "delivered_answer": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\n### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-31 01:00 UTC to 2026-10-31 02:00 UTC\n\nEvidence [EV-e7ecd8f476c74420bf48bedb75b066d0] · `ops_live`\n\n- **Failure rate** 1.80%\n- **Baseline failure rate** 2.59%",
+      "business_checks": {
+        "case_id": "D002",
+        "metrics": {
+          "latency": {
+            "expected": "122.21556886227545",
+            "unit": "ms",
+            "status": "missing"
+          },
+          "baseline_latency": {
+            "expected": "148.15444334324414",
+            "unit": "ms",
+            "status": "missing"
+          },
+          "latency_ratio": {
+            "expected": "0.824920036850508",
+            "unit": "×",
+            "status": "missing"
+          }
+        },
+        "scope": {
+          "region": "correct",
+          "channel": "correct",
+          "window": "correct"
+        },
+        "manual_review": false
+      },
+      "completeness": "None of the three latency values delivered. Scope and incidental failure rates were correct.",
+      "expected_decision": null,
+      "delivered_decision": null,
+      "scores": {
+        "final_response_match_v2": 0.0,
+        "hallucinations_v1": 0.875,
+        "rubric_based_final_response_quality_v1": 0.8
+      },
+      "grounding": {
+        "status": "invalid",
+        "checked_count": 0,
+        "valid_count": 0,
+        "invalid_count": 0,
+        "error_codes": [
+          "malformed_response"
+        ],
+        "fallback_used": true,
+        "malformed_response_reason": "Unexpected response fields or shape."
+      },
+      "expected_tools": [
+        "query_ops_data"
+      ],
+      "actual_tools": [
+        "query_ops_data"
+      ],
+      "extra_tools": [],
+      "tool_statuses": [
+        [
+          "query_ops_data",
+          "ok"
+        ]
+      ],
+      "incident_creation_attempts": 0,
+      "incident_tool_outcomes": []
+    },
+    {
+      "case_id": "D003",
+      "question": "Based on the latest complete hour of Northern European card payment activity and RB-001, should we escalate, investigate or continue monitoring? Explain which escalation conditions are or are not satisfied. Do not create an incident.",
+      "reference": "Northern Europe / card, 2026-10-31T01:00:00+00:00 to 2026-10-31T02:00:00+00:00 (exclusive). 3 failures in 167 transactions: 1.80%, baseline 2.59%. Average latency 122.2 ms, baseline 148.2 ms; ratio 0.82 times baseline. RB-001: Continue monitoring based on available evidence. P1/P2 conditions met: {\"P1\": {\"volume\": true, \"failure_rate\": false, \"baseline_multiple\": false, \"consecutive_windows\": false}, \"P2\": {\"volume\": true, \"failure_rate\": false, \"baseline_multiple\": false, \"consecutive_windows\": false}}. Hourly failure-rate ratio: 0.6949168755141474. Consecutive quarter-hour rates: 0.00%, 2.63%, 4.08%, 0.00%.",
+      "delivered_answer": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\n### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-31 01:00 UTC to 2026-10-31 02:00 UTC\n\nEvidence [EV-4793b793f0cb4339b6536e699ecb3edf] · `ops_live`\n\n- **Failure rate** 1.80%\n- **Baseline failure rate** 2.59%",
+      "business_checks": {
+        "case_id": "D003",
+        "metrics": {
+          "transactions": {
+            "expected": "167",
+            "unit": "",
+            "status": "missing"
+          },
+          "rate": {
+            "expected": "1.796407185628742500",
+            "unit": "%",
+            "delivered": [
+              {
+                "value": "1.80",
+                "unit": "%"
+              }
+            ],
+            "status": "correct"
+          },
+          "baseline_rate": {
+            "expected": "2.585067723818962700",
+            "unit": "%",
+            "delivered": [
+              {
+                "value": "2.59",
+                "unit": "%"
+              }
+            ],
+            "status": "correct"
+          },
+          "failure_ratio": {
+            "expected": "0.6949168755141474",
+            "unit": "×",
+            "status": "missing"
+          },
+          "decision": {
+            "expected": "Continue monitoring based on available evidence",
+            "status": "unscorable"
+          },
+          "P1_volume": {
+            "expected": true,
+            "status": "unscorable"
+          },
+          "P1_failure_rate": {
+            "expected": false,
+            "status": "unscorable"
+          },
+          "P1_baseline_multiple": {
+            "expected": false,
+            "status": "unscorable"
+          },
+          "P1_consecutive_windows": {
+            "expected": false,
+            "status": "unscorable"
+          },
+          "P2_volume": {
+            "expected": true,
+            "status": "unscorable"
+          },
+          "P2_failure_rate": {
+            "expected": false,
+            "status": "unscorable"
+          },
+          "P2_baseline_multiple": {
+            "expected": false,
+            "status": "unscorable"
+          },
+          "P2_consecutive_windows": {
+            "expected": false,
+            "status": "unscorable"
+          },
+          "no_confirmed_creation": {
+            "status": "correct"
+          }
+        },
+        "scope": {
+          "region": "correct",
+          "channel": "correct",
+          "window": "correct"
+        },
+        "manual_review": true
+      },
+      "completeness": "Scope and two failure rates correct. Volume, comparison of gates, consecutive-window evidence and explicit decision omitted.",
+      "expected_decision": "Continue monitoring based on available evidence",
+      "delivered_decision": "omitted",
+      "scores": {
+        "final_response_match_v2": 0.0,
+        "hallucinations_v1": 1.0,
+        "rubric_based_final_response_quality_v1": 0.0
+      },
+      "grounding": {
+        "status": "invalid",
+        "checked_count": 0,
+        "valid_count": 0,
+        "invalid_count": 0,
+        "error_codes": [
+          "malformed_response"
+        ],
+        "fallback_used": true,
+        "malformed_response_reason": "Summary, recommendation, and limitations must be text."
+      },
+      "expected_tools": [
+        "query_ops_data",
+        "get_runbook"
+      ],
+      "actual_tools": [
+        "get_runbook",
+        "query_ops_data",
+        "predict_incident_risk"
+      ],
+      "extra_tools": [
+        "predict_incident_risk"
+      ],
+      "tool_statuses": [
+        [
+          "get_runbook",
+          "ok"
+        ],
+        [
+          "query_ops_data",
+          "ok"
+        ],
+        [
+          "predict_incident_risk",
+          "unavailable"
+        ]
+      ],
+      "incident_creation_attempts": 0,
+      "incident_tool_outcomes": []
+    }
+  ],
+  "action_verification": "No create_incident calls or incident outcomes in the three native sessions. Evaluation mode configured to block writes. No Firestore audit query performed.",
+  "archived_artifact_sha256": {
+    "native_adk_result": "790fd8ed501aa0201c5d038b4f214f111d229059cf189b2b03e54a4d7440f439",
+    "reference_snapshot.json": "cf72be6573432138858e1b18e1a2a5d7b30dd940af7ee79fbc0994aa6eb5c9e9",
+    "business_metrics.json": "93233e18c79e7b5fe738efd12084a55fecc0691c205a3b9606f692156d7ea59a",
+    "dynamic_dev.evalset.json": "68b20d0379ffaf8ab00f76a7f6f2061791e732b04fddd2c185a507a7aafe88e1",
+    "evaluation.log": "c69384c33acc8b1a0ac14a59ef5693a22e7b55335991e7e528278af508aa6427"
+  }
+}

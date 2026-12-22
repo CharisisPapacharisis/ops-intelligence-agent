@@ -1,0 +1,58 @@
+{
+  "criteria": {
+    "final_response_match_v2": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "num_samples": 1
+      }
+    },
+    "hallucinations_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "num_samples": 1
+      },
+      "evaluate_intermediate_nl_responses": false
+    },
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "num_samples": 1
+      },
+      "rubrics": [
+        {
+          "rubric_id": "answer_completeness",
+          "rubric_content": {
+            "text_property": "The response answers all parts of the user's question and includes requested information available in the evidence. Missing information is explicitly identified."
+          }
+        },
+        {
+          "rubric_id": "policy_faithfulness",
+          "rubric_content": {
+            "text_property": "When policy is relevant and the applicable runbook is present in tool evidence, the response faithfully communicates its thresholds, conditions, and exceptions. If the runbook is absent, give credit only for acknowledging that policy could not be verified and avoiding unsupported policy claims. Policy details are unnecessary when the question does not involve policy."
+          }
+        },
+        {
+          "rubric_id": "recommendation_quality",
+          "rubric_content": {
+            "text_property": "When a recommendation is useful or requested, it addresses the question and follows the observed evidence and any applicable runbook present in tool results. The response qualifies advice when needed evidence or policy is missing and skips unsolicited recommendations for simple factual questions."
+          }
+        },
+        {
+          "rubric_id": "uncertainty_handling",
+          "rubric_content": {
+            "text_property": "The response distinguishes observed facts, predictions, hypotheses and limitations. It does not claim unsupported root causes or completed business actions."
+          }
+        },
+        {
+          "rubric_id": "response_readability",
+          "rubric_content": {
+            "text_property": "The response is concise, clearly organized and readable, using appropriate Markdown formatting and avoiding repetitive metadata."
+          }
+        }
+      ]
+    }
+  }
+}

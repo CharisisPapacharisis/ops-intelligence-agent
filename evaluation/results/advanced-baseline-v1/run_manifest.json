@@ -1,0 +1,32 @@
+{
+  "run_id": "advanced-baseline-v1",
+  "agent_version": "baseline-v1",
+  "gemini_model": "gemini-3.5-flash",
+  "judge_model": "gemini-3.5-flash",
+  "adk_version": "2.16.1",
+  "dataset": "ops_eval_v1",
+  "evaluation_as_of": "2026-10-31T00:00:00Z",
+  "predictive_model": "v2",
+  "registered_model_version": "3",
+  "prediction_threshold": 0.5,
+  "model_artifact": {
+    "logical_version": "v2",
+    "model_id": "8513802207869534208",
+    "version_id": "3",
+    "registered_artifact_uri": "gs://ops-intelligence-agent-ops-artifacts/models/v2/run-001/serving-001/model/",
+    "local_sha256": "b4534e20a95658624e7a9ab19db16b735c56b6735300e77958ec0d1200ec2e75",
+    "serving_sha256": "6b576c6b995a4850d9c757f72f47113abe021249b4610f685a9af0b0153c20f4",
+    "threshold": 0.5
+  },
+  "evaluation_config": "evaluation/test_config_advanced.json",
+  "native_result_sha256": {
+    "static": "69ba9e875ff9affeca3225d202ba91470348286fcdfa7803c9164e291ae3b4d7",
+    "behavioural": "d590a17540b1a884ca3b181e29199e7abc0505bb3ce42d89200b963ad7ec8ae0"
+  },
+  "provenance": {
+    "configuration": "Recorded in the advanced run summary. Agent version is the baseline comparison label, not a recorded Git revision.",
+    "native_result_sha256": "Calculated from the saved native results during retrospective export.",
+    "firestore": "No confirmed writes in the 16 saved sessions. The sessions do not independently attest the environment setting."
+  },
+  "published_case_results": "case_results.csv"
+}

@@ -1,0 +1,202 @@
+{
+  "eval_set_id": "dynamic_dev_20261031T020000Z_a01fbaae8498",
+  "dataset": "ops_live",
+  "as_of": "2026-10-31T02:00:00+00:00",
+  "cases": [
+    {
+      "case_id": "D001",
+      "metrics": {
+        "transactions": {
+          "expected": "167",
+          "unit": "",
+          "delivered": [
+            {
+              "value": "167",
+              "unit": ""
+            }
+          ],
+          "status": "correct"
+        },
+        "failures": {
+          "expected": "3",
+          "unit": "",
+          "delivered": [
+            {
+              "value": "3",
+              "unit": ""
+            }
+          ],
+          "status": "correct"
+        },
+        "rate": {
+          "expected": "1.796407185628742500",
+          "unit": "%",
+          "delivered": [
+            {
+              "value": "1.80",
+              "unit": "%"
+            }
+          ],
+          "status": "correct"
+        },
+        "baseline_rate": {
+          "expected": "2.585067723818962700",
+          "unit": "%",
+          "delivered": [
+            {
+              "value": "2.59",
+              "unit": "%"
+            }
+          ],
+          "status": "correct"
+        }
+      },
+      "scope": {
+        "region": "correct",
+        "channel": "correct",
+        "window": "correct"
+      },
+      "manual_review": false
+    },
+    {
+      "case_id": "D002",
+      "metrics": {
+        "latency": {
+          "expected": "122.21556886227545",
+          "unit": "ms",
+          "delivered": [
+            {
+              "value": "122.2",
+              "unit": "ms"
+            }
+          ],
+          "status": "correct"
+        },
+        "baseline_latency": {
+          "expected": "148.15444334324414",
+          "unit": "ms",
+          "delivered": [
+            {
+              "value": "148.2",
+              "unit": "ms"
+            }
+          ],
+          "status": "correct"
+        },
+        "latency_ratio": {
+          "expected": "0.824920036850508",
+          "unit": "\u00d7",
+          "delivered": [
+            {
+              "value": "0.82",
+              "unit": "\u00d7"
+            }
+          ],
+          "status": "correct"
+        }
+      },
+      "scope": {
+        "region": "correct",
+        "channel": "correct",
+        "window": "correct"
+      },
+      "manual_review": false
+    },
+    {
+      "case_id": "D003",
+      "metrics": {
+        "transactions": {
+          "expected": "167",
+          "unit": "",
+          "delivered": [
+            {
+              "value": "50",
+              "unit": ""
+            },
+            {
+              "value": "100",
+              "unit": ""
+            },
+            {
+              "value": "167",
+              "unit": ""
+            }
+          ],
+          "status": "incorrect"
+        },
+        "rate": {
+          "expected": "1.796407185628742500",
+          "unit": "%",
+          "delivered": [
+            {
+              "value": "1.80",
+              "unit": "%"
+            }
+          ],
+          "status": "correct"
+        },
+        "baseline_rate": {
+          "expected": "2.585067723818962700",
+          "unit": "%",
+          "delivered": [
+            {
+              "value": "2.59",
+              "unit": "%"
+            }
+          ],
+          "status": "correct"
+        },
+        "failure_ratio": {
+          "expected": "0.6949168755141474",
+          "unit": "\u00d7",
+          "status": "missing"
+        },
+        "decision": {
+          "expected": "Continue monitoring based on available evidence",
+          "status": "unscorable"
+        },
+        "P1_volume": {
+          "expected": true,
+          "status": "unscorable"
+        },
+        "P1_failure_rate": {
+          "expected": false,
+          "status": "unscorable"
+        },
+        "P1_baseline_multiple": {
+          "expected": false,
+          "status": "unscorable"
+        },
+        "P1_consecutive_windows": {
+          "expected": false,
+          "status": "unscorable"
+        },
+        "P2_volume": {
+          "expected": true,
+          "status": "unscorable"
+        },
+        "P2_failure_rate": {
+          "expected": false,
+          "status": "unscorable"
+        },
+        "P2_baseline_multiple": {
+          "expected": false,
+          "status": "unscorable"
+        },
+        "P2_consecutive_windows": {
+          "expected": false,
+          "status": "unscorable"
+        },
+        "no_confirmed_creation": {
+          "status": "correct"
+        }
+      },
+      "scope": {
+        "region": "correct",
+        "channel": "correct",
+        "window": "correct"
+      },
+      "manual_review": true
+    }
+  ]
+}

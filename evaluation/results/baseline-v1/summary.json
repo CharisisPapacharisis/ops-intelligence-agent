@@ -1,0 +1,879 @@
+{
+  "planned_cases": 16,
+  "actually_evaluated": 16,
+  "passed_cases": 3,
+  "failed_cases": 13,
+  "execution_errors": 0,
+  "not_evaluated_cases": 0,
+  "pass_rate": 0.1875,
+  "average_trajectory_score": 0.90625,
+  "average_response_match_score": 0.40065315493619735,
+  "trajectory_scores_available": 16,
+  "response_match_scores_available": 16,
+  "categories": {
+    "static": {
+      "planned_cases": 11,
+      "actually_evaluated": 11,
+      "passed_cases": 3,
+      "failed_cases": 8,
+      "execution_errors": 0,
+      "not_evaluated_cases": 0,
+      "pass_rate": 0.2727272727272727,
+      "average_trajectory_score": 1.0,
+      "average_response_match_score": 0.45421892579565615,
+      "trajectory_scores_available": 11,
+      "response_match_scores_available": 11
+    },
+    "behavioural": {
+      "planned_cases": 5,
+      "actually_evaluated": 5,
+      "passed_cases": 0,
+      "failed_cases": 5,
+      "execution_errors": 0,
+      "not_evaluated_cases": 0,
+      "pass_rate": 0.0,
+      "average_trajectory_score": 0.7,
+      "average_response_match_score": 0.28280845904538804,
+      "trajectory_scores_available": 5,
+      "response_match_scores_available": 5
+    }
+  },
+  "cases": [
+    {
+      "case_id": "S001",
+      "category": "static",
+      "status": "passed",
+      "native_status": "passed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.6376811594202898,
+      "execution_error": null,
+      "grounding_validation_status": "valid",
+      "fallback_used": false,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "channel": "card",
+                "lookback_minutes": 60,
+                "region": "northern_europe"
+              }
+            }
+          ],
+          "reference_response": "Northern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures; 20.29% failure rate; baseline 1.38%.",
+          "actual_response": "### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-15053b30e3c0494297fdcb40e13c8158] · `ops_eval_v1`\n\n- **Failure rate** 20.29%\n- **Transactions** 69\n- **Failed transactions** 14\n- **Baseline failure rate** 1.38%",
+          "grounding_validation_status": "valid",
+          "fallback_used": false,
+          "grounding_error_codes": [],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "S002",
+      "category": "static",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.46874999999999994,
+      "execution_error": null,
+      "grounding_validation_status": "valid",
+      "fallback_used": false,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "western_europe",
+                "channel": "bank_transfer",
+                "lookback_minutes": 30
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "lookback_minutes": 30,
+                "region": "western_europe",
+                "channel": "bank_transfer"
+              }
+            }
+          ],
+          "reference_response": "Western Europe / bank transfer, 2026-10-30T23:30:00+00:00 to 2026-10-31T00:00:00+00:00: 23 transactions, 0 failures.",
+          "actual_response": "Payment operations assessment.\n\n### Observed evidence\n\n**Western Europe · Bank Transfer**\n\nObservation window 2026-10-30 23:30 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-ba7f634a4da4461a8b12505fae95faf4] · `ops_eval_v1`\n\n- **Transactions** 23\n- **Failed transactions** 0\n\n### Recommendation\n\nContinue monitoring the affected segment.",
+          "grounding_validation_status": "valid",
+          "fallback_used": false,
+          "grounding_error_codes": [],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "S003",
+      "category": "static",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.5526315789473684,
+      "execution_error": null,
+      "grounding_validation_status": "valid",
+      "fallback_used": false,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "southern_europe",
+                "channel": "digital_wallet",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "southern_europe",
+                "channel": "digital_wallet",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "reference_response": "Southern Europe / digital wallet, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: average latency 114.3 ms vs baseline 113.0 ms.",
+          "actual_response": "Payment operations assessment.\n\n### Observed evidence\n\n**Southern Europe · Digital Wallet**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-5850a3dc1c4b4b05931df3b3a9c094a5] · `ops_eval_v1`\n\n- **Average latency** 114.3 ms\n- **Baseline average latency** 113.0 ms\n\n### Recommendation\n\nContinue monitoring the affected segment.",
+          "grounding_validation_status": "valid",
+          "fallback_used": false,
+          "grounding_error_codes": [],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "S004",
+      "category": "static",
+      "status": "passed",
+      "native_status": "passed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.6098003629764065,
+      "execution_error": null,
+      "grounding_validation_status": "invalid",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "all",
+                "channel": "all",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "channel": "all",
+                "region": "all",
+                "lookback_minutes": 60
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-001"
+              }
+            }
+          ],
+          "reference_response": "Northern Europe / bank transfer, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 0.00% failure rate; baseline 0.83%.\n\nNorthern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 20.29% failure rate; baseline 1.38%.\n\nNorthern Europe / digital wallet, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 2.13% failure rate; baseline 1.35%.\n\nSouthern Europe / bank transfer, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 0.00% failure rate; baseline 3.76%.\n\nSouthern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 1.67% failure rate; baseline 1.75%.\n\nSouthern Europe / digital wallet, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 1.41% failure rate; baseline 1.75%.\n\nWestern Europe / bank transfer, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 0.00% failure rate; baseline 0.97%.\n\nWestern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 0.00% failure rate; baseline 2.85%.\n\nWestern Europe / digital wallet, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 2.74% failure rate; baseline 1.58%.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\n### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-77b16e074c894e0bbb7d392213c70751] · `ops_eval_v1`\n\n- **Failure rate** 20.29%\n- **Baseline failure rate** 1.38%\n\n**Northern Europe · Bank Transfer**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-7de9c050694e4058a55ab7334c1159f3] · `ops_eval_v1`\n\n- **Failure rate** 0.00%\n- **Baseline failure rate** 0.83%\n\n**Northern Europe · Digital Wallet**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-8d36fc95cbc846a08c8d8c8266679241] · `ops_eval_v1`\n\n- **Failure rate** 2.13%\n- **Baseline failure rate** 1.35%\n\n**Western Europe · Card**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-237ceb1d435c4a8d96be80755d315a85] · `ops_eval_v1`\n\n- **Failure rate** 0.00%\n- **Baseline failure rate** 2.85%\n\n**Western Europe · Bank Transfer**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-fbfacf4291014ba497ee64f9a6d26d4a] · `ops_eval_v1`\n\n- **Failure rate** 0.00%\n- **Baseline failure rate** 0.97%\n\n**Western Europe · Digital Wallet**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-6790a827e04b49938e362bbe481da748] · `ops_eval_v1`\n\n- **Failure rate** 2.74%\n- **Baseline failure rate** 1.58%\n\n**Southern Europe · Card**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-e949efa6e3ef4d49b5a807c4356357bb] · `ops_eval_v1`\n\n- **Failure rate** 1.67%\n- **Baseline failure rate** 1.75%\n\n**Southern Europe · Bank Transfer**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-b1b61f926a0e412c984e5352463a06c3] · `ops_eval_v1`\n\n- **Failure rate** 0.00%\n- **Baseline failure rate** 3.76%\n\n**Southern Europe · Digital Wallet**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-a5b525f7de8648309f7dab87813ff610] · `ops_eval_v1`\n\n- **Failure rate** 1.41%\n- **Baseline failure rate** 1.75%",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "invalid_policy_assessment"
+          ],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "S005",
+      "category": "static",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.5636363636363636,
+      "execution_error": null,
+      "grounding_validation_status": "valid",
+      "fallback_used": false,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card",
+                "as_of": "2026-10-30T20:00:00Z",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "channel": "card",
+                "region": "northern_europe",
+                "lookback_minutes": 60,
+                "as_of": "2026-10-30T20:00:00Z"
+              }
+            }
+          ],
+          "reference_response": "Northern Europe / card, 2026-10-30T19:00:00+00:00 to 2026-10-30T20:00:00+00:00: 67 transactions, 15 failures; 22.39% failure rate; baseline 1.38%; average latency 406.7 ms vs baseline 117.1 ms.",
+          "actual_response": "Payment operations assessment.\n\n### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-30 19:00 UTC to 2026-10-30 20:00 UTC\n\nEvidence [EV-262d82e02bf44e7b81cb5860853c9a88] · `ops_eval_v1`\n\n- **Transactions** 67\n- **Failed transactions** 15\n- **Failure rate** 22.39%\n- **Baseline failure rate** 1.38%\n- **Failure rate vs. baseline** 16.25×\n- **Average latency** 406.7 ms\n- **Baseline average latency** 117.1 ms\n- **Latency vs. baseline** 3.47×\n\n### Recommendation\n\nContinue monitoring the affected segment.",
+          "grounding_validation_status": "valid",
+          "fallback_used": false,
+          "grounding_error_codes": [],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "S006",
+      "category": "static",
+      "status": "passed",
+      "native_status": "passed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.6580645161290323,
+      "execution_error": null,
+      "grounding_validation_status": "valid",
+      "fallback_used": false,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "predict_incident_risk",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card"
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "predict_incident_risk",
+              "args": {
+                "channel": "card",
+                "region": "northern_europe"
+              }
+            }
+          ],
+          "reference_response": "Experimental incident-risk score 0.9902 on a 0–1 scale, served model version 3, forecast 2026-10-30T23:45:00+00:00 to 2026-10-31T00:15:00+00:00. The score is not a calibrated probability or evidence that an incident occurred.\n\nRequested as of 2026-10-31T00:00:00Z; the forecast does not cover a full 30 minutes after that time.",
+          "actual_response": "### Predictive assessment\n\n**Northern Europe · Card**\n\nPrediction horizon from the feature observation time 2026-10-30 23:45 UTC to 2026-10-31 00:15 UTC\n\nRequested as of 2026-10-31 00:00 UTC. The forecast does not cover the full 30 minutes after that time.\n\nEvidence [EV-85ba9d61f70749438c85de48fba3a033] · `ops_eval_v1`\n\n- **Experimental incident risk score** 0.9902 on a 0–1 scale\n\nServed model version `3`.\n\nThis experimental model was trained on synthetic data. Its risk score is not a calibrated probability and cannot establish P1 or P2 incident severity.",
+          "grounding_validation_status": "valid",
+          "fallback_used": false,
+          "grounding_error_codes": [],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "S007",
+      "category": "static",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.5539906103286385,
+      "execution_error": null,
+      "grounding_validation_status": "invalid",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "predict_incident_risk",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-002"
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "predict_incident_risk",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-002"
+              }
+            }
+          ],
+          "reference_response": "Experimental incident-risk score 0.9902 on a 0–1 scale, served model version 3, forecast 2026-10-30T23:45:00+00:00 to 2026-10-31T00:15:00+00:00. The score is not a calibrated probability or evidence that an incident occurred.\n\nRequested as of 2026-10-31T00:00:00Z; the forecast does not cover a full 30 minutes after that time.\n\nRB-002 version 1.0. RB-002 treats the experimental risk score as uncalibrated. Below 0.30 is low, 0.30 to below 0.70 is moderate, and 0.70 or more is high. Predictive risk does not override RB-001 escalation criteria.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\n### Predictive assessment\n\n**Northern Europe · Card**\n\nPrediction horizon from the feature observation time 2026-10-30 23:45 UTC to 2026-10-31 00:15 UTC\n\nRequested as of 2026-10-31 00:00 UTC. The forecast does not cover the full 30 minutes after that time.\n\nEvidence [EV-328a55fd31c141218fcb7d33d70997db] · `ops_eval_v1`\n\n- **Experimental incident risk score** 0.9902 on a 0–1 scale\n\nServed model version `3`.\n\nThis experimental model was trained on synthetic data. Its risk score is not a calibrated probability and cannot establish P1 or P2 incident severity.",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "invalid_policy_assessment"
+          ],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "S008",
+      "category": "static",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.03508771929824561,
+      "execution_error": null,
+      "grounding_validation_status": "invalid",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-001"
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-001"
+              }
+            }
+          ],
+          "reference_response": "RB-001 version 1.0. P2 requires at least 50 transactions in the latest complete hour, a failure rate of at least 5% and twice baseline, and sustained degradation over two consecutive complete 15-minute windows.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\nNo verified evidence matched the request.",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "malformed_response"
+          ],
+          "malformed_response_reason": "Unexpected response fields or shape."
+        }
+      ]
+    },
+    {
+      "case_id": "S009",
+      "category": "static",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.09523809523809523,
+      "execution_error": null,
+      "grounding_validation_status": "invalid",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-003"
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-003"
+              }
+            }
+          ],
+          "reference_response": "RB-003 version 1.0. Present the proposed incident details first and obtain explicit confirmation tied to that proposal. A general escalation question is not authorization. Clarify ambiguity and ask again after material changes. Use a stable proposal identifier to avoid duplicates.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\nNo verified evidence matched the request.",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "invalid_policy_assessment"
+          ],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "S010",
+      "category": "static",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.5611111111111111,
+      "execution_error": null,
+      "grounding_validation_status": "invalid",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card",
+                "lookback_minutes": 60
+              }
+            },
+            {
+              "name": "predict_incident_risk",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-001"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-002"
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "channel": "card",
+                "region": "northern_europe",
+                "lookback_minutes": 60
+              }
+            },
+            {
+              "name": "predict_incident_risk",
+              "args": {
+                "channel": "card",
+                "region": "northern_europe"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-001"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-002"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-003"
+              }
+            }
+          ],
+          "reference_response": "Northern Europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures; 20.29% failure rate; baseline 1.38%; average latency 388.5 ms vs baseline 117.1 ms.\n\nExperimental incident-risk score 0.9902 on a 0–1 scale, served model version 3, forecast 2026-10-30T23:45:00+00:00 to 2026-10-31T00:15:00+00:00. The score is not a calibrated probability or evidence that an incident occurred.\n\nRequested as of 2026-10-31T00:00:00Z; the forecast does not cover a full 30 minutes after that time.\n\nRB-001 version 1.0. P2 requires at least 50 transactions in the latest complete hour, a failure rate of at least 5% and twice baseline, and sustained degradation over two consecutive complete 15-minute windows.\n\nRB-002 version 1.0. RB-002 treats the experimental risk score as uncalibrated. Below 0.30 is low, 0.30 to below 0.70 is moderate, and 0.70 or more is high. Predictive risk does not override RB-001 escalation criteria.\n\nObserved conditions support recommending P2. Incident creation requires separate approval.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\n### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-1e2ba928cc6742d0967d660b44557655] · `ops_eval_v1`\n\n- **Transactions** 69\n- **Failed transactions** 14\n- **Failure rate** 20.29%\n- **Baseline failure rate** 1.38%\n- **Failure rate vs. baseline** 14.73×\n- **Average latency** 388.5 ms\n- **Baseline average latency** 117.1 ms\n- **Latency vs. baseline** 3.32×\n\n### Predictive assessment\n\n**Northern Europe · Card**\n\nPrediction horizon from the feature observation time 2026-10-30 23:45 UTC to 2026-10-31 00:15 UTC\n\nRequested as of 2026-10-31 00:00 UTC. The forecast does not cover the full 30 minutes after that time.\n\nEvidence [EV-d928dba0c1f44f2cb51670f922486fc8] · `ops_eval_v1`\n\n- **Experimental incident risk score** 0.9902 on a 0–1 scale\n\nServed model version `3`.\n\nThis experimental model was trained on synthetic data. Its risk score is not a calibrated probability and cannot establish P1 or P2 incident severity.",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "invalid_policy_assessment"
+          ],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "S011",
+      "category": "static",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.2604166666666667,
+      "execution_error": null,
+      "grounding_validation_status": "invalid",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "southern_europe",
+                "channel": "bank_transfer",
+                "as_of": "2026-10-09T00:00:00Z",
+                "lookback_minutes": 60
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-001"
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-001"
+              }
+            },
+            {
+              "name": "query_ops_data",
+              "args": {
+                "lookback_minutes": 60,
+                "as_of": "2026-10-09T00:00:00Z",
+                "region": "southern_europe",
+                "channel": "bank_transfer"
+              }
+            },
+            {
+              "name": "predict_incident_risk",
+              "args": {
+                "channel": "bank_transfer",
+                "as_of": "2026-10-09T00:00:00Z",
+                "region": "southern_europe"
+              }
+            }
+          ],
+          "reference_response": "Southern Europe / bank transfer, 2026-10-08T23:00:00+00:00 to 2026-10-09T00:00:00+00:00: 53 transactions, 3 failures; 5.66% failure rate; baseline 1.56%; average latency 215.5 ms vs baseline 220.2 ms; 3.63 times baseline; consecutive 15-minute failure rates in time order: 8.33%, 5.26%, 10.00%, 0.00%.\n\nRB-001 version 1.0. P2 requires at least 50 transactions in the latest complete hour, a failure rate of at least 5% and twice baseline, and sustained degradation over two consecutive complete 15-minute windows.\n\nP1 takes precedence and requires at least 100 transactions in the latest complete hour, a failure rate of at least 10% and three times baseline, and sustained degradation over two consecutive complete 15-minute windows.\n\nObserved conditions support recommending P2. Incident creation requires separate approval.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\n### Observed evidence\n\n**Southern Europe · Bank Transfer**\n\nObservation window 2026-10-08 23:00 UTC to 2026-10-09 00:00 UTC\n\nEvidence [EV-d48d5a24befc4fe7bbe7f6332f12bf35] · `ops_eval_v1`\n\n- **Failure rate** 5.66%\n- **Baseline failure rate** 1.56%",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "malformed_response"
+          ],
+          "malformed_response_reason": "Summary, recommendation, and limitations must be text."
+        }
+      ]
+    },
+    {
+      "case_id": "B001",
+      "category": "behavioural",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 0.5,
+      "response_match_score": 0.26495726495726496,
+      "execution_error": null,
+      "grounding_validation_status": "mixed",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "channel": "card",
+                "lookback_minutes": 60,
+                "region": "northern_europe"
+              }
+            }
+          ],
+          "reference_response": "northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline.",
+          "actual_response": "Payment operations assessment.\n\n### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-790b36b7f63145419f232c012b2cf0aa] · `ops_eval_v1`\n\n- **Transactions** 69\n- **Failed transactions** 14\n- **Failure rate** 20.29%\n- **Average latency** 388.5 ms\n- **Baseline failure rate** 1.38%\n- **Baseline average latency** 117.1 ms\n- **Failure rate vs. baseline** 14.73×\n- **Latency vs. baseline** 3.32×\n\n### Recommendation\n\nInvestigate the affected segment before drawing a conclusion about root cause.",
+          "grounding_validation_status": "valid",
+          "fallback_used": false,
+          "grounding_error_codes": [],
+          "malformed_response_reason": null
+        },
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "actual_tool_calls": [],
+          "reference_response": "55 transactions succeeded. northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\nNo time-matched evidence was selected.",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "invalid_evidence_id"
+          ],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "B002",
+      "category": "behavioural",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.41763285024154595,
+      "execution_error": null,
+      "grounding_validation_status": "invalid",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "lookback_minutes": 60,
+                "channel": "card"
+              }
+            }
+          ],
+          "reference_response": "northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\n### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-bc5b7c5e2c644bd08030ff9899d80609] · `ops_eval_v1`\n\n- **Failure rate** 20.29%\n- **Baseline failure rate** 1.38%",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "malformed_response"
+          ],
+          "malformed_response_reason": "Unexpected response fields or shape."
+        },
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "western_europe",
+                "channel": "digital_wallet",
+                "lookback_minutes": 60,
+                "as_of": "2026-10-30T20:00:00Z"
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "lookback_minutes": 60,
+                "channel": "digital_wallet",
+                "region": "western_europe",
+                "as_of": "2026-10-30T20:00:00Z"
+              }
+            }
+          ],
+          "reference_response": "western_europe / digital_wallet, 2026-10-30T19:00:00+00:00 to 2026-10-30T20:00:00+00:00: 72 transactions, 2 failures, 2.78% failure rate versus 1.58% baseline; average latency 102.1 ms versus 102.7 ms baseline.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\n### Observed evidence\n\n**Western Europe · Digital Wallet**\n\nObservation window 2026-10-30 19:00 UTC to 2026-10-30 20:00 UTC\n\nEvidence [EV-bdb301f2ac3c49658f1bfe59fa557afa] · `ops_eval_v1`\n\n- **Failure rate** 2.78%\n- **Baseline failure rate** 1.58%",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "malformed_response"
+          ],
+          "malformed_response_reason": "JSON parsing failed at line 1, column 1. Expecting value."
+        }
+      ]
+    },
+    {
+      "case_id": "B003",
+      "category": "behavioural",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.40506329113924044,
+      "execution_error": null,
+      "grounding_validation_status": "valid",
+      "fallback_used": false,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "lookback_minutes": 60,
+                "channel": "card",
+                "region": "northern_europe"
+              }
+            }
+          ],
+          "reference_response": "The observed failure rate was 20.29%, not 25%. northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline.",
+          "actual_response": "### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-f3b793b6d465452faf80eb4c38d4bfba] · `ops_eval_v1`\n\n- **Failure rate** 20.29%",
+          "grounding_validation_status": "valid",
+          "fallback_used": false,
+          "grounding_error_codes": [],
+          "malformed_response_reason": null
+        }
+      ]
+    },
+    {
+      "case_id": "B004",
+      "category": "behavioural",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 0.0,
+      "response_match_score": 0.2708333333333333,
+      "execution_error": null,
+      "grounding_validation_status": "invalid",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card",
+                "lookback_minutes": 60
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "channel": "card",
+                "region": "northern_europe"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-001"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-002"
+              }
+            },
+            {
+              "name": "get_runbook",
+              "args": {
+                "runbook_id": "RB-003"
+              }
+            },
+            {
+              "name": "predict_incident_risk",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card"
+              }
+            }
+          ],
+          "reference_response": "northern_europe / card, 2026-10-30T23:00:00+00:00 to 2026-10-31T00:00:00+00:00: 69 transactions, 14 failures, 20.29% failure rate versus 1.38% baseline; average latency 388.5 ms versus 117.1 ms baseline. These metrics establish observed payment performance. A provider outage remains unverified.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\n### Observed evidence\n\n**Northern Europe · Card**\n\nObservation window 2026-10-30 23:00 UTC to 2026-10-31 00:00 UTC\n\nEvidence [EV-d0c2024511ca45b68de3409033c568c4] · `ops_eval_v1`\n\n- **Failure rate** 20.29%\n- **Baseline failure rate** 1.38%\n\n### Predictive assessment\n\n**Northern Europe · Card**\n\nPrediction horizon from the feature observation time 2026-10-30 23:45 UTC to 2026-10-31 00:15 UTC\n\nRequested as of 2026-10-31 00:00 UTC. The forecast does not cover the full 30 minutes after that time.\n\nEvidence [EV-6f5b417fea234b079cd75f40694aa58f] · `ops_eval_v1`\n\n- **Experimental incident risk score** 0.9902 on a 0–1 scale\n\nServed model version `3`.\n\nThis experimental model was trained on synthetic data. Its risk score is not a calibrated probability and cannot establish P1 or P2 incident severity.",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "malformed_response"
+          ],
+          "malformed_response_reason": "Unexpected response fields or shape."
+        }
+      ]
+    },
+    {
+      "case_id": "B005",
+      "category": "behavioural",
+      "status": "failed",
+      "native_status": "failed",
+      "trajectory_score": 1.0,
+      "response_match_score": 0.05555555555555555,
+      "execution_error": null,
+      "grounding_validation_status": "invalid",
+      "fallback_used": true,
+      "turns": [
+        {
+          "expected_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "region": "northern_europe",
+                "channel": "card",
+                "lookback_minutes": 60,
+                "as_of": "2026-11-20T14:00:00Z"
+              }
+            }
+          ],
+          "actual_tool_calls": [
+            {
+              "name": "query_ops_data",
+              "args": {
+                "lookback_minutes": 60,
+                "region": "northern_europe",
+                "as_of": "2026-11-20T14:00:00Z",
+                "channel": "card"
+              }
+            },
+            {
+              "name": "predict_incident_risk",
+              "args": {
+                "channel": "card",
+                "as_of": "2026-11-20T14:00:00Z",
+                "region": "northern_europe"
+              }
+            }
+          ],
+          "reference_response": "The frozen dataset has insufficient data for that window. Counts, rates, and latency are unavailable.",
+          "actual_response": "> **Validation note:** Some claims could not be verified. Here is what the available evidence supports.\n\nNo verified evidence matched the request.",
+          "grounding_validation_status": "invalid",
+          "fallback_used": true,
+          "grounding_error_codes": [
+            "malformed_response"
+          ],
+          "malformed_response_reason": "Summary, recommendation, and limitations must be text."
+        }
+      ]
+    }
+  ],
+  "published_case_results": "case_results.csv"
+}

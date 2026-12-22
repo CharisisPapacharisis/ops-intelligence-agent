@@ -1,0 +1,61 @@
+{
+  "dataset": "ops_live",
+  "as_of": "2026-10-31T02:00:00+00:00",
+  "policies": {
+    "RB-001": {
+      "version": "1.0",
+      "generation": "1796921841530942",
+      "uri": "gs://ops-intelligence-agent-ops-artifacts/runbooks/payment-degradation.md",
+      "sha256": "b542ceaa6a1d73c8227d6d0ebeed1fc4d1b7e91e04fd0421023105128926b748"
+    }
+  },
+  "project": "ops-intelligence-agent",
+  "window_start": "2026-10-31T01:00:00+00:00",
+  "window_end": "2026-10-31T02:00:00+00:00",
+  "observation": {
+    "region": "northern_europe",
+    "channel": "card",
+    "window_start": "2026-10-31T01:00:00+00:00",
+    "window_end": "2026-10-31T02:00:00+00:00",
+    "transaction_count": 167,
+    "failed_count": 3,
+    "failure_rate": 0.017964071856287425,
+    "avg_latency_ms": 122.21556886227545,
+    "bucket_rates": [
+      0.0,
+      0.02631578947368421,
+      0.04081632653061224,
+      0.0
+    ],
+    "baseline_failure_rate": 0.025850677238189627,
+    "baseline_avg_latency_ms": 148.15444334324414,
+    "failure_rate_ratio": 0.6949168755141474,
+    "latency_ratio": 0.824920036850508,
+    "severity": null
+  },
+  "split": "dev",
+  "execution_environment": {
+    "OPS_EVAL_MODE": "1",
+    "OPS_EVAL_DATASET": "ops_live",
+    "OPS_AS_OF": "2026-10-31T02:00:00+00:00"
+  },
+  "policy_assessment": {
+    "decision": "Continue monitoring based on available evidence",
+    "conditions_met": {
+      "P1": {
+        "volume": true,
+        "failure_rate": false,
+        "baseline_multiple": false,
+        "consecutive_windows": false
+      },
+      "P2": {
+        "volume": true,
+        "failure_rate": false,
+        "baseline_multiple": false,
+        "consecutive_windows": false
+      }
+    }
+  },
+  "eval_set_id": "dynamic_dev_20261031T020000Z_a01fbaae8498",
+  "generated_at": "2026-12-16T06:58:28.289011+00:00"
+}
