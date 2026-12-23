@@ -1,6 +1,6 @@
 # Predictive ML training and serving workflow
 
-This project uses machine learning to flag payment segments at risk of an incident in the next 30 minutes. A segment is a region and payment channel, such as Northern Europe card payments. The model learns from historical examples and outputs a risk score. An alert threshold turns that score into a decision about whether to flag the segment.
+This project uses machine learning to flag payment segments at risk of an incident in the next 30 minutes. A segment is a region and payment channel, such as Northern Europe card payments. The model learns from historical examples and outputs a risk score. An alert threshold turns that score into a decision about whether to flag the segment for attention. See the [model results](predictive-model-results.md) for what changed between versions. Go to [reproduction steps](#reproduce-training-and-serving) if you want to train and serve the model yourself.
 
 ## Predictive ML lifecycle
 
@@ -99,9 +99,9 @@ The evaluator also reports **feature importance by gain**. Gain reflects how muc
 - **F1** combines precision and recall into one score. We used it to pick a cutoff from the validation grid for each model, which gave **0.4 for v1** and **0.5 for v2**.
 - **Average precision** tells us how well the scores rank incidents across cutoffs. The no-skill baseline is the share of observations that are incidents.
 
-Accuracy is easy to misread here. On the held-out split, only 116 of 2,224 observations were incidents. A model that never alerted would be about 94.8% accurate and catch zero incidents.
+Accuracy is easy to misread here. On the held-out split, only 116 of 2,224 prediction rows met the demo's incident label. A model that never alerted would be about 94.8% accurate and miss every positive window.
 
-At the chosen cutoffs, **v2 raised 129 false alarms versus 407 for v1, and caught 81 incidents versus 87**. V2 had higher F1 at those cutoffs, while v1 had slightly higher average precision on the test set. What matters operationally is whether 278 fewer false alarms justify six more missed incidents. See the [full evaluation record](predictive-model-results.md).
+At the chosen cutoffs, **v2 raised 129 false alarms versus 407 for v1, and flagged 81 positive forecast windows versus 87**. V2 had higher F1 at those cutoffs, while v1 had slightly higher average precision on the test set. What matters operationally is whether 278 fewer false alarms justify six more missed positive windows. See the [full evaluation record](predictive-model-results.md).
 
 ## What goes where in Google Cloud
 
@@ -302,17 +302,7 @@ During our canary exercise, the stable and canary deployments each had their own
 
 ### Alternatives to a continuously deployed endpoint
 
-The managed endpoint in this project demonstrates online inference. For a production workload, start with when the result is needed, where the data already lives, and how much serving infrastructure the team wants to operate.
-
-| Serving approach | When it fits | Practical example |
-|---|---|---|
-| Managed online endpoint | A caller needs a score immediately, and predictable latency matters. | A payment gateway scores each authorization for fraud before deciding whether to approve it. |
-| Batch prediction | Many records can be scored together on a schedule. | Every night, score two million merchants for next-day risk and write the results to a table for the morning review. [Vertex AI batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions) |
-| BigQuery ML inference | The inputs already live in BigQuery and analysts want scores as part of a SQL workflow. | An operations dashboard uses `ML.PREDICT` with a supported model to add risk scores to a report alongside hourly payment metrics. [BigQuery feature serving](https://docs.cloud.google.com/bigquery/docs/feature-serving) |
-| Cloud Run custom serving | An API gets intermittent traffic and the first request after an idle period can tolerate a cold start. | An internal agent asks for about ten forecasts a day. A small container loads the model on demand and scales to zero when idle. [Cloud Run autoscaling](https://docs.cloud.google.com/run/docs/about-instance-autoscaling) |
-| GKE model serving | The team needs more control over serving software, hardware, scheduling, or networking and can operate Kubernetes. | A platform team serves several GPU models on a shared cluster and configures GPU placement and capacity for each workload. |
-
-For our payment agent, ten scores a day may favor on-demand serving if users can tolerate startup latency. Hundreds of requests per second with strict latency targets make warm managed replicas more attractive. If the scores are only needed for a scheduled report, a batch or SQL workflow can avoid operating a live scoring API.
+This project uses online inference so the agent can look up a forecast during an investigation. A scheduled dashboard could use batch predictions, and a SQL workflow could score a supported model inside BigQuery. For a lightly used API, demand-based container serving trades a possible cold start for fewer idle instances. [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions) · [BigQuery feature serving](https://docs.cloud.google.com/bigquery/docs/feature-serving) · [Cloud Run autoscaling](https://docs.cloud.google.com/run/docs/about-instance-autoscaling)
 
 ## How the files connect
 

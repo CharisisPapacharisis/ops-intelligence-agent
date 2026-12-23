@@ -1,5 +1,9 @@
 # Agent Runtime deployment and Gemini Enterprise integration
 
+Use this guide to run the agent against your own synthetic data on Google Cloud or to give Gemini Enterprise users access to the managed investigation profile. The local interface and managed deployment share the same agent. The managed application gives recommendations, while the write-enabled local profile adds an incident proposal and approval flow. [Architecture and access boundaries](architecture.md)
+
+For a walkthrough of what the managed demo actually returned, start with the [preview results](#gemini-enterprise-smoke-test-results).
+
 ## Local cloud-backed setup
 
 1. **Configure the workstation.** From the repository root, install the locked Python 3.12 environment. The cloud workflow also uses Google Cloud CLI and Terraform. Managed ML training adds GNU Make and Docker. Set the project, locations, BigQuery dataset and bucket in the local `.env`. CLI sign-in covers `gcloud` and `bq`; Application Default Credentials (ADC) cover the Python clients and Terraform Google provider.
@@ -24,35 +28,23 @@
      data/runbooks/incident-management.md "gs://$ArtifactsBucket/runbooks/"
    ```
 
-4. **Run ADK Web.** Run `uv run --locked adk web .` and select `agent`. Set `OPS_READ_ONLY=1` in the shell for a read-only local run. Metrics and policy questions can run with the analytics views and runbooks in place. For prediction questions, follow the [training and serving workflow](predictive-ml-workflow.md#reproduce-training-and-serving) and set the endpoint ID, model ID and `VERTEX_MODEL_VERSION=v2` in `.env`. For scoring and regression use the [PowerShell benchmark runbook](agent-evaluation-runbook.md).
+4. **Run ADK Web.** Set `OPS_READ_ONLY=1` in PowerShell (`$env:OPS_READ_ONLY = '1'`) for a read-only local run. Then run `uv run --locked adk web .` and select `agent`.
+
+### Try a payment metrics question
+
+> In the latest complete hour, how many Northern European card payments failed, and how did the failure rate compare with the historical baseline?
+
+This question only needs BigQuery. When the question gives no timestamp, the demo uses `OPS_AS_OF` as its clock. By default, that clock is midnight UTC at the start of October 31, 2026, so the agent looks at the final hour of October 30. The recorded Enterprise preview used **04:00 UTC on October 31** and looked at **03:00–04:00 UTC**. To reproduce that later window locally, load the degraded batch and set `OPS_AS_OF` to the end of that hour before starting ADK Web. [Load the degraded batch](agent-evaluation-runbook.md#measure-the-degraded-window)
+
+For forecast questions, deploy the model and set `VERTEX_ENDPOINT_ID`, `VERTEX_MODEL_ID`, and `VERTEX_MODEL_VERSION=v2` in `.env`. [Training and serving workflow](predictive-ml-workflow.md#reproduce-training-and-serving)
 
 ## Why Agent Runtime instead of Cloud Run?
 
-For ADR-06, the project chooses Agent Runtime to deploy its single ADK agent with managed conversation persistence and register it directly in Gemini Enterprise. Cloud Run offers more control over the container and HTTP application, with the deployment responsible for configuring persistent sessions and exposing the agent API.
-
-| Capability | Agent Runtime | Cloud Run |
-|---|---|---|
-| Application hosting | Managed hosting for agents. | General-purpose container hosting with ADK deployment tooling. [Agent Runtime](https://docs.cloud.google.com/gemini/platform/build/runtime), [ADK on Cloud Run](https://adk.dev/deploy/cloud-run/) |
-| ADK integration | Native ADK deployment and managed sessions. | ADK CLI can deploy the agent as an HTTP application. [ADK Runtime quickstart](https://docs.cloud.google.com/gemini/platform/build/runtime/quickstart-adk), [ADK on Cloud Run](https://adk.dev/deploy/cloud-run/) |
-| Session persistence | The default ADK deployment creates a managed session resource. | Configure a persistent session backend to preserve conversations across instance restarts. [ADK Runtime quickstart](https://docs.cloud.google.com/gemini/platform/build/runtime/quickstart-adk), [Cloud Run session configuration](https://adk.dev/deploy/cloud-run/) |
-| Agent-specific APIs | Managed APIs for invoking agents and working with sessions. | Expose ADK-provided endpoints or implement custom endpoints in the application. [Use a deployed agent](https://docs.cloud.google.com/gemini/platform/scale/runtime/use-an-agent), [ADK on Cloud Run](https://adk.dev/deploy/cloud-run/) |
-| Observability | Agent-oriented metrics, logs and traces. | Service-level logging and monitoring, with application instrumentation for agent-specific telemetry. [Agent observability](https://docs.cloud.google.com/gemini/platform/optimize/observability), [Cloud Run monitoring](https://docs.cloud.google.com/run/docs/monitoring) |
-| Infrastructure flexibility | Agent-oriented deployment and runtime conventions. | More control over the container image and HTTP application. [Agent Runtime](https://docs.cloud.google.com/gemini/platform/build/runtime), [ADK on Cloud Run](https://adk.dev/deploy/cloud-run/) |
-| Gemini Enterprise registration | Direct registration of the hosted ADK agent. | Requires a different integration path. Direct ADK registration requires Agent Runtime hosting. [Register an ADK agent](https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-adk-agent) |
+Agent Runtime hosts the ADK agent and persists conversations in managed sessions. The project uses it because Gemini Enterprise can register the deployed ADK agent directly. Cloud Run is a general-purpose host that gives the application more control over the container and session backend. [Agent Runtime quickstart](https://docs.cloud.google.com/gemini/platform/build/runtime/quickstart-adk) · [ADK on Cloud Run](https://adk.dev/deploy/cloud-run/)
 
 ## Deployment method
 
-The deployment uses the Python SDK with `AdkApp`. The SDK wraps the existing ADK agent in an `AdkApp` and deploys it to Agent Runtime. The deployment script specifies the agent entry point, dependencies and target environment, so we can deploy and smoke-test the same agent definition we evaluate locally. Agent Runtime provides managed sessions and supports direct Gemini Enterprise registration. [ADK Runtime quickstart](https://docs.cloud.google.com/gemini/platform/build/runtime/quickstart-adk), [Gemini Enterprise registration](https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-adk-agent)
-
-| Method | When to use it | Project decision |
-|---|---|---|
-| Python SDK with `AdkApp` | When you already construct the agent in Python and want to deploy it from a script or notebook. | **Use.** The script can deploy the same agent definition we evaluate locally and select the files that ship. |
-| Source-based deployment | When you want Google to build the agent directly from Python source files and a dependency specification, such as in a declarative CI/CD workflow. | **Skip.** The SDK script defines what to package and deploy. |
-| Agents CLI deployment | When you want to start a deployment from a terminal or shell script. The CLI can also invoke source-based deployment. | **Skip.** The SDK script is the project's deployment entry point. |
-| Developer Connect / Git repository | When Git should be the deployment source for a team release workflow. Developer Connect links the repository to Google Cloud. Public repositories can also be deployed by URL. | **Skip.** The current workflow starts from a Python script. |
-| Custom container deployment | When you need control over the base image, OS packages or API server. Provide a Dockerfile or deploy a prebuilt image from Artifact Registry. | **Skip.** The managed build meets the agent's current requirements. |
-
-These approaches target the same Agent Runtime. They differ in what you supply and how you start the deployment. [Google Cloud deployment guide](https://docs.cloud.google.com/gemini/platform/scale/runtime/deploy-an-agent)
+The Python deployment script wraps the existing Google Agent Development Kit (ADK) agent in an `AdkApp` and sends it to Agent Runtime with its dependencies and configuration. This lets the project run the same agent locally and on the managed service. [Deployment script](../deployment/deploy.py)
 
 ## What gets deployed
 
@@ -152,7 +144,7 @@ _The managed ADK deployment is listed in `europe-west1` with telemetry enabled._
 
 ### Register the deployed agent in Gemini Enterprise
 
-To register across projects, set `gemini_enterprise_project_number` in the ignored `terraform/terraform.tfvars` file to the numeric project number of your Gemini Enterprise app. Terraform derives that app's Discovery Engine service agent and grants it access in the runtime project. Leave the input unset when the cross-project grant is unnecessary. If you already manage the sandbox binding in Terraform, set the input before planning to retain that binding. Then open the Gemini Enterprise app in the other project, choose **Custom agent via Agent Runtime**, and enter the full runtime resource name printed by the CLI. This project used **Enterprise AI Workspace** as the app project. [Cross-project setup](https://docs.cloud.google.com/gemini/enterprise/docs/configure-cross-project-adk-agents)
+To register across projects, set `gemini_enterprise_project_number` in the ignored `terraform/terraform.tfvars` file to the numeric project number of your Gemini Enterprise app. Terraform derives that app's Discovery Engine service agent and grants it access in the runtime project. Leave the input unset when the cross-project grant is unnecessary. If you already manage the sandbox binding in Terraform, set the input before planning to retain that binding. Then open the Gemini Enterprise app in the other project, choose **Custom agent via Agent Runtime**, and enter the full runtime resource name printed by the CLI. [Cross-project setup](https://docs.cloud.google.com/gemini/enterprise/docs/configure-cross-project-adk-agents)
 
 ![Gemini Enterprise agent details showing the read-only description and linked Agent Runtime reasoning engine](screenshots/12-gemini-enterprise-registration.png)
 
@@ -166,7 +158,7 @@ Set `AGENT_ENGINE_ID` in the local `.env` to the runtime ID printed at creation.
 uv run python -m deployment.deploy --update
 ```
 
-For the runbook diagnostic, repeat the RB-001 question after the update completes. If retrieval fails, open Logs Explorer in the `ops-intelligence-agent` project, select a time range that includes the request, and run:
+For the runbook diagnostic, repeat the [payment degradation policy question](#smoke-test-3--cloud-storage-runbook-retrieval) after the update completes. If retrieval fails, open Logs Explorer in the project that hosts your runtime, select a time range that includes the request, and run:
 
 ```text
 resource.type="aiplatform.googleapis.com/ReasoningEngine"
@@ -204,7 +196,7 @@ _Session view aggregates activity across a conversation. Trace and span views le
 
 ## Verify remote execution and managed session persistence
 
-Use the Python SDK to call the deployed runtime directly for the Batch 1 smoke test. Local ADK Web uses its configured session service. On Agent Runtime, `AdkApp` uses managed cloud sessions by default. This deployment leaves the SDK's session service configuration in place. [ADK Runtime quickstart](https://docs.cloud.google.com/gemini/platform/build/runtime/quickstart-adk), [Manage sessions with ADK](https://docs.cloud.google.com/gemini/platform/scale/sessions/manage-with-adk)
+Use the Python SDK to call the deployed runtime directly for the two-process session check. Local ADK Web uses its configured session service. On Agent Runtime, `AdkApp` uses managed cloud sessions by default. This deployment leaves the SDK's session service configuration in place. [ADK Runtime quickstart](https://docs.cloud.google.com/gemini/platform/build/runtime/quickstart-adk), [Manage sessions with ADK](https://docs.cloud.google.com/gemini/platform/scale/sessions/manage-with-adk)
 
 | Session component | Purpose |
 |---|---|
@@ -258,27 +250,15 @@ uv run python -m scripts.remote_smoke_test --user-id $USER_ID inspect $SESSION_I
 
 The `inspect` command prints the available application state fields and event summaries. Use `list` with the same `--user-id` to recover a session ID.
 
-## Choose a Gemini Enterprise agent type
-
-The Gemini Enterprise **Add agent** picker determines how the app connects to an agent. The choice depends on where the agent already runs and how the organization distributes it.
-
-| Agent type in the picker | When to prefer it and example |
-|---|---|
-| **Custom agent via Agent Runtime** | Prefer it for a Python ADK agent already deployed to Agent Runtime. Our payments operations agent runs in the Ops project, and the Gemini Enterprise app in **Enterprise AI Workspace** registers its Agent Runtime resource directly. [Register an ADK agent](https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-adk-agent), [Cross-project access](https://docs.cloud.google.com/gemini/enterprise/docs/configure-cross-project-adk-agents) |
-| **Custom agent via Dialogflow** | Prefer it when an existing Dialogflow agent already owns the conversation flow. For example, register a deployed Dialogflow CX IT help desk agent that uses defined flows to triage access requests and route users to the right support team. [Register a Dialogflow agent](https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-a-dialogflow-agent) |
-| **Custom agent via A2A** | Prefer it for a custom agent that already exposes an Agent-to-Agent (A2A) endpoint on infrastructure the team wants to keep. For example, register an internal inventory agent hosted on Cloud Run directly with Gemini Enterprise through its A2A endpoint. [Register an A2A agent](https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-a2a-agent) |
-| **Agents via Marketplace** | Prefer it when the organization procures a vendor's agent through Google Cloud Marketplace. For example, add a purchased invoice reconciliation agent and configure its provider authentication for the Gemini Enterprise app. [Add Marketplace agents](https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-marketplace-agents) |
-| **Agents from Agent Registry** | Prefer it when teams publish and govern reusable agents through the Agent Registry associated with the app's Agent Gateway. For example, import a Finance team's approved expense-policy A2A agent from the shared registry so the Gemini Enterprise admin can use the centrally maintained entry. [Import agents from Agent Registry](https://docs.cloud.google.com/gemini/enterprise/docs/import-govern-agent-registry) |
-
 ## Gemini Enterprise smoke-test results
 
-The agent runs in the Ops project and is registered with the Gemini Enterprise app in the separate **Enterprise AI Workspace** project. These tests were run in the Gemini Enterprise app preview.
+These checks ran in the Gemini Enterprise app preview against the agent hosted in a separate Google Cloud project. The responses came from a fixed hour of synthetic card payment activity. The policy questions use the [Payment Degradation Runbook (RB-001)](../data/runbooks/payment-degradation.md), which defines P1 as the demo's highest severity.
 
 ### Smoke test 1 — Operational data retrieval
 
 > What was the failure rate for Northern European card payments during the latest hour? Include transaction counts, failed transactions and the historical baseline.
 
-**Passed.** The agent returned the requested counts, rate, and baseline for **Northern Europe · Card** from `ops_live`. It cited evidence `EV-a99bb66572a949e88e697b737558030a` for the observation window **2026-10-31 03:00–04:00 UTC**.
+**Passed.** The agent returned the requested counts, rate, and baseline for **Northern Europe · Card** from `ops_live`. It included an evidence citation for the observation window **2026-10-31 03:00–04:00 UTC**.
 
 | Metric | Returned value |
 |---|---:|
@@ -311,7 +291,7 @@ Start a fresh preview conversation and ask:
 
 The Storage test passes when the response lists the conditions and cites live RB-001 evidence. An answer labeled **deployment snapshot** confirms the sandbox fallback works and leaves live Storage access unverified for that request. Use the [runbook log query](#update-the-existing-runtime) to check the Storage result.
 
-**Deployment snapshot fallback passed.** Gemini Enterprise preview cited RB-001 version 1.0, section 3.4, as `EV-3e17479e1ec3421da06f60da1f8fe750`. It returned all four P1 conditions and stated that P1 takes precedence when all P1 conditions are met. This response used the packaged snapshot. Live Cloud Storage retrieval remains unresolved.
+**Deployment snapshot fallback passed.** The preview returned all four P1 conditions and cited section 3.4 of the packaged Payment Degradation Runbook, version 1.0. It explained that P1 takes precedence when all conditions are met. This response used the packaged snapshot. Live Cloud Storage retrieval remains unresolved.
 
 ### Smoke test 4 — Policy-grounded escalation recommendation
 
@@ -319,7 +299,7 @@ The Storage test passes when the response lists the conditions and cites live RB
 
 **Passed.** The preview recommended **escalation to P1** for Northern European card payments from **03:00 to 04:00 UTC on October 31, 2026**. It marked all four P1 conditions as met. BigQuery reported 208 transactions, 34 failures, a 16.35% failure rate, and a rate 6.32 times the historical baseline. The agent also cited the consecutive 15-minute window evidence supporting sustained degradation.
 
-The recommendation cited both the `ops_live` observation (`EV-acdda10b916741f79c283b70f5abb050`) and the **RB-001 version 1.0 deployment snapshot** (`EV-f7fe67167b9e4ff29192a75b665cc2b6`).
+The recommendation cited both the BigQuery observation and the packaged Payment Degradation Runbook, version 1.0.
 
 ## Pause or retire the sandbox
 

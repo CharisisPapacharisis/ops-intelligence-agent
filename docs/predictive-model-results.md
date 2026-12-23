@@ -1,37 +1,36 @@
 # Incident risk model results
 
-This comparison uses the two Vertex AI–trained models from `dataset-v1`. Both models were evaluated on the same chronological validation and held-out test splits. V1 uses six features from the latest 15-minute window and its historical baseline. V2 adds four features covering the trailing hour and ratios to baseline.
+The newer XGBoost model raised fewer false alerts on later synthetic payment data, at the cost of flagging fewer true cases. It adds trailing-hour and baseline-relative features to the earlier model's 15-minute metrics. Both versions were trained on Vertex AI using the same data in time order. [How the training examples are built](predictive-ml-workflow.md#what-one-example-looks-like)
+
+Each prediction row represents one region and payment channel at a point in time. Its label describes whether the following 30 minutes met the demo's failure criteria. Nearby forecast windows can overlap, so a count of positive windows can include multiple observations of the same event. [Label and split SQL](../data/sql/ml_training.sql)
+
+The model cutoff flags the next 30 minutes for attention. The runbook's escalation decision depends on observed payment volume, failure rate, how far it exceeds the historical rate, and how long it stays elevated. A high score can prompt investigation, and escalation still requires the observed conditions. [Payment degradation runbook](../data/runbooks/payment-degradation.md#3-escalation-policy)
 
 ## Threshold selection
 
-We compared cutoffs from 0.1 to 0.5 in steps of 0.1 on the same 1,799 validation observations. For each model, we chose the cutoff with the highest validation F1 among those tested. F1 balances precision (how often alerts are correct) and recall (how many incidents the model catches).
+We compared cutoffs from 0.1 to 0.5 in steps of 0.1 on the same 1,799 earlier prediction rows reserved for tuning. For each model, we chose the cutoff with the highest validation F1 among those tested. F1 balances precision (how often alerts are correct) and recall (how many positive windows the model flags).
 
 | Model | Chosen cutoff | Validation F1 |
 |---|---:|---:|
 | v1 | 0.4 | 0.071 |
 | v2 | 0.5 | 0.133 |
 
-The models produce different score distributions, so using one numeric cutoff for both can lead to different alert trade-offs. These cutoffs are operating points on class-weighted model scores. Their values do not imply calibrated incident probabilities. We froze both cutoffs before evaluating the held-out test split.
+Each model can need a different cutoff to balance false alerts and missed windows. The scores indicate risk, and their values cannot be read as incident probabilities. We fixed both cutoffs before testing on the later data.
 
 ## Held-out results
 
-The test split contained 2,224 observations, including 116 incidents.
+The later test split contained 2,224 prediction rows, including 116 positive windows.
 
-| Model | Cutoff | Accuracy | Precision | Recall | F1 | Average precision | Incidents caught | Incidents missed | False alerts |
+| Model | Cutoff | Accuracy | Precision | Recall | F1 | Average precision | Positive windows flagged | Positive windows missed | False alerts |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | v1 | 0.4 | 80.4% | 17.6% | 75.0% | 0.285 | 0.687 | 87 | 29 | 407 |
 | v2 | 0.5 | 92.6% | 38.6% | 69.8% | 0.497 | 0.672 | 81 | 35 | 129 |
 
-At the chosen cutoffs, v2 raised **278 fewer false alerts** and caught **6 fewer incidents**. V2 had higher F1 at its operating point. V1 had slightly higher average precision, which evaluates the ranking across cutoffs.
+At the chosen cutoffs, v2 raised **278 fewer false alerts** and flagged **6 fewer positive windows**. V2 had higher F1 at its operating point. V1 had slightly higher average precision, which evaluates the ranking across cutoffs.
 
 ## Artifacts and reproduction
 
-The model files evaluated locally came from the following object keys in the private artifacts bucket.
-
-- v1 `models/v1/run-001/model/model.bst`
-- v2 `models/v2/run-001/model/model.bst`
-
-The [saved comparison](../evaluation/results/predictive-ml-comparison.json) preserves the validation threshold grid, ordered feature lists, and held-out metrics for both models. Generated model files, feature schemas, training metrics, and full comparison reports stay local under the Git-ignored `ml/artifacts/` directory. [Artifact and comparison targets](../Makefile) · [Evaluator](../ml/evaluate.py)
+Download the trained models and export the frozen test data using the [training and serving workflow](predictive-ml-workflow.md#reproduce-training-and-serving). The optional [machine-readable comparison](../evaluation/results/predictive-ml-comparison.json) records the threshold grid and ordered features. Generated artifacts stay under the ignored `ml/artifacts/` directory.
 
 To reproduce the fixed-threshold comparison from the repository root with the cloud models downloaded and `data/generated/ml/test.csv` present, use a fresh output directory to preserve the original report.
 

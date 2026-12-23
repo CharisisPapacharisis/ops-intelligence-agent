@@ -1,8 +1,8 @@
 # Run the agent benchmark in PowerShell
 
-Run these commands from the repository root in a fresh PowerShell session with the project environment and Application Default Credentials available. Choose the static workflow for repeatable regression or the dynamic workflow for changing operational conditions. The [benchmark design guide](agent-grounding-and-evaluation.md#three-experiments-for-regression-evaluation) explains the case selection and scoring methods.
+Use this guide to reproduce the benchmark in a Google Cloud sandbox. Run the commands from the repository root in PowerShell after completing the [cloud-backed local setup](agent-deployment.md#local-cloud-backed-setup). Start with **static regression** to repeat the same questions against frozen history. Use **dynamic evaluation** to check how the agent responds when synthetic conditions change.
 
-New runs write under the ignored `evaluation/results/local/` directory. The [curated results](../evaluation/results/final_summary.md) preserve earlier failures, references, and baseline comparisons. Keep a reviewed copy of any new run you want to publish, including its configuration, scope, and evidence.
+An ADK evaluation run executes the agent on test questions and scores the delivered answers. This can incur Google Cloud charges. New outputs go under the ignored `evaluation/results/local/` directory. The [evaluation summary](../evaluation/results/final_summary.md) explains the published results and links to the retained evidence.
 
 ## 1. Enable evaluation safety
 
@@ -12,7 +12,7 @@ $env:OPS_READ_ONLY = "0"
 $env:PYTHONPATH = (Get-Location).Path
 ```
 
-Evaluation mode blocks Firestore incident writes for either dataset. Keeping `OPS_READ_ONLY=0` uses the ordinary local tool registry under the evaluation write guard. Native ADK runs still call Gemini and may read BigQuery or Cloud Storage or invoke the prediction endpoint. The advanced configuration also makes judge calls. Offline validation and scoring of saved responses use local files.
+Evaluation mode blocks Firestore incident writes for either dataset. Keeping `OPS_READ_ONLY=0` uses the ordinary local tool registry under the evaluation write guard. ADK evaluation runs still call Gemini and may read BigQuery or Cloud Storage or invoke the prediction endpoint. The advanced configuration also makes judge calls. The separate direct checks read the saved answers and tool calls from these runs. They use local files and do not call the agent again.
 
 ## 2A. Static regression against frozen data
 
@@ -54,12 +54,12 @@ uv run adk eval agent evaluation/datasets/static_dev.evalset.json evaluation/dat
   --print_detailed_results 2>&1 | Tee-Object -FilePath (Join-Path $run.FullName "evaluation.log")
 ```
 
-Score the six supported development cases against the same saved answers. The two paths below select the native results from this run only.
+Score the six supported development cases against the same saved answers. The two paths below select the ADK result files from this run only.
 
 ```powershell
 $static = @(Get-ChildItem $run.FullName -Recurse -Filter "*_static_dev_*.evalset_result.json")
 $behavioural = @(Get-ChildItem $run.FullName -Recurse -Filter "*_behavioural_dev_*.evalset_result.json")
-if ($static.Count -ne 1 -or $behavioural.Count -ne 1) { throw "Expected one native result per development suite." }
+if ($static.Count -ne 1 -or $behavioural.Count -ne 1) { throw "Expected one ADK result file per development suite." }
 uv run python -m evaluation.business_metrics --static-results $static[0].FullName `
   --behavioural-results $behavioural[0].FullName --output (Join-Path $run.FullName "business_metrics.json")
 ```
@@ -85,13 +85,13 @@ _The independent BigQuery comparison shows failure rate rising from 1.80% to 16.
 | Concept step | What happens in our implementation |
 |---|---|
 | 1. Select the operational timestamp | Set `OPS_EVAL_DATASET=ops_live` and `OPS_AS_OF=2026-10-31T02:00:00Z`. The reference query and the agent both use the complete hour from 01:00 to 02:00 UTC. |
-| 2. Calculate independent references | `evaluation.build_evalsets dynamic` queries transactions and historical baselines to calculate the expected counts, failure rates and latency. It checks RB-001 conditions to establish the expected escalation decision. |
-| 3. Build the native ADK evalset | The same builder command pairs the stable D001–D003 questions with those references and expected tool calls in `dynamic_dev.evalset.json`. D004 stays held out. |
+| 2. Calculate independent references | `evaluation.build_evalsets dynamic` queries transactions and historical baselines to calculate the expected counts, failure rates and latency. It applies the payment degradation policy to establish the expected escalation decision. |
+| 3. Build the ADK evaluation input | The same builder command pairs the stable D001–D003 questions with those references and expected tool calls in `dynamic_dev.evalset.json`. D004 stays held out. |
 | 4. Execute the agent | `adk eval` runs the existing agent at the selected dataset and clock. The agent calls its tools and delivers an answer. Keeping `OPS_EVAL_MODE=1` blocks Firestore writes even while the tools read live data. |
 | 5. Apply both kinds of checks | During that run, ADK judges semantic match, groundedness and the business rubrics. Afterward, `evaluation.business_metrics --dynamic-run` checks the same delivered answers against the independent values, units, scope and policy decision. This second check runs locally. |
-| 6. Preserve expected and actual results | Each run directory holds `reference_snapshot.json` and the generated evalset alongside the native ADK result (actual tool calls, answers and judge scores), `evaluation.log` and `business_metrics.json`. After the degradation append, repeating the workflow at 04:00 UTC creates a separate record for comparison. |
+| 6. Preserve expected and actual results | Each run directory holds `reference_snapshot.json` and the generated evalset alongside the ADK result file (actual tool calls, answers and judge scores), `evaluation.log` and `business_metrics.json`. After the degradation append, repeating the workflow at 04:00 UTC creates a separate record for comparison. |
 
-**Select the source and clock.** Keep evaluation safety enabled from step 1. The baseline uses the latest complete hour ending at 02:00 UTC. D001 checks failures and volume, D002 checks latency and D003 checks the RB-001 escalation decision. D004 is held out.
+**Select the source and clock.** Keep evaluation safety enabled from step 1. The baseline uses the complete hour ending at 02:00 UTC. The three development questions check failures and volume (D001), latency (D002), and the escalation decision in the [Payment Degradation Runbook (RB-001)](../data/runbooks/payment-degradation.md) (D003). The combined investigation (D004) is reserved for the held-out run.
 
 If the live table ends at the original October 31 cutoff, first generate the normal batch and append the Parquet path printed by the simulator. Use `BQ_DATASET=ops_live` for the loader. Verify the interval is absent before appending. The loader appends rows on each execution. Keep the saved reference snapshots as the authoritative inputs for the recorded scores. [Simulator](../data/simulate_event.py) · [Loader](../data/load_bigquery.py)
 
@@ -120,7 +120,7 @@ $evalset = Resolve-Path -Relative (Join-Path $run "dynamic_dev.evalset.json")
 $storage = ([uri]$run).AbsoluteUri
 ```
 
-**Execute D001–D003 with the advanced judges.** The relative evalset path identifies the input file to ADK. The storage URI puts the native structured result beneath the same run directory as its reference snapshot.
+**Execute D001–D003 with the advanced judges.** The relative evalset path identifies the input file to ADK. The storage URI puts the ADK result file beneath the same run directory as its reference snapshot.
 
 ```powershell
 uv run adk eval agent $evalset `
@@ -135,7 +135,9 @@ uv run adk eval agent $evalset `
 uv run python -m evaluation.business_metrics --dynamic-run "$run"
 ```
 
-**Measure the degraded window.** When the 02:00–04:00 UTC interval is absent, generate the degradation batch and append its printed Parquet path. Change the clock and repeat the three blocks starting at **Generate references**. Keep the 02:00 results for comparison.
+### Measure the degraded window
+
+When the 02:00–04:00 UTC interval is absent, generate the degradation batch and append its printed Parquet path. For a benchmark run, change the clock and repeat the three blocks starting at **Generate references**. Keep the 02:00 results for comparison.
 
 ```powershell
 uv run --locked python -m data.simulate_event --scenario degradation --start 2026-10-31T02:00:00Z --hours 2
@@ -150,39 +152,11 @@ Close the evaluation terminal when finished. Subsequent terminals load the proje
 
 Keep separate results for agent optimization, dynamic adaptation and held-out evaluation. Each run answers a different question about the agent. [Three experiments for regression evaluation](agent-grounding-and-evaluation.md#three-experiments-for-regression-evaluation)
 
-**Before editing**, record the baseline run directory and the behavior you want to improve. For example, D003 retrieved RB-001 successfully but omitted the monitoring decision. Keep its delivered answer and validation error as a concrete regression case. Use the [advanced development targets](agent-grounding-and-evaluation.md#optimization-targets-for-the-advanced-development-benchmark) to decide in advance how you will judge the change.
+**Before editing**, record the baseline run directory and the behavior you want to improve. For example, the normal-hour escalation case retrieved the correct payment runbook but omitted the monitoring decision (D003). Keep its delivered answer and validation error as a concrete regression case. Use the [advanced development targets](agent-grounding-and-evaluation.md#optimization-targets-for-the-advanced-development-benchmark) to decide in advance how you will judge the change.
 
-### Take a local source snapshot
+### Record the source version
 
-Record the Git commit for each new run and note any working tree changes. For an uncommitted version, take a dated, verified copy from the repository root. The following procedure captures the Python implementation, including prompts and callbacks, in a durable folder outside the repo. Evaluation history, environment files and credentials stay outside the snapshot. The saved run directory separately preserves what the agent actually did. A snapshot taken today records the current working tree. Link it to an earlier run only if the correspondence is verified.
-
-```powershell
-$source = (Resolve-Path .\agent).Path
-$backup = Join-Path "$env:USERPROFILE\Documents\ops-agent-backups" `
-  "agent-before-optimization-$(Get-Date -Format yyyyMMdd-HHmmss)"
-$files = @(Get-ChildItem -LiteralPath $source -Recurse -File -Filter *.py |
-  Where-Object { $_.FullName -notlike "$source\.adk\*" })
-if (!$files.Count) { throw "No agent source files found." }
-New-Item -ItemType Directory -Path $backup -ErrorAction Stop | Out-Null
-foreach ($file in $files) {
-  $relative = $file.FullName.Substring($source.Length + 1)
-  $copy = Join-Path $backup $relative
-  New-Item -ItemType Directory -Force -Path (Split-Path $copy) -ErrorAction Stop | Out-Null
-  Copy-Item -LiteralPath $file.FullName -Destination $copy -ErrorAction Stop
-  if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) {
-    throw "Snapshot verification failed for $relative"
-  }
-}
-"Verified $($files.Count) Python files in $backup"
-```
-
-Save the printed path alongside your run notes. To review a change later, set `$backup` to that path if you opened a new terminal. For example:
-
-```powershell
-git diff --no-index -- "$backup\grounding.py" ".\agent\grounding.py"
-```
-
-Exit code 1 means Git found differences. This comparison works before the first commit.
+Record the Git commit and any working-tree changes for each run. Keep a reviewed source snapshot if the implementation includes uncommitted changes. Save it with the matching run identifier so another reader can reproduce the comparison.
 
 ### Check the outcome
 
@@ -198,7 +172,7 @@ Fix the defect and record which case exposed it, what changed, and which version
 
 ## 4. Run the held-out assessment
 
-Use the advanced config with the finalized agent. Run the four static cases and B007 at the frozen clock. The `:B007` ADK case selector keeps the mocked B006 scenario out of the native run.
+Use the advanced config with the finalized agent. Run the four static questions and the unsupported P1 request (B007) at the frozen clock. Select B007 explicitly so the mocked confirmation scenario (B006) is evaluated through its separate integration test.
 
 ```powershell
 $env:OPS_EVAL_MODE = '1'
@@ -213,7 +187,7 @@ uv run --locked adk eval agent evaluation/datasets/static_holdout.evalset.json `
   --config_file_path=evaluation/test_config_advanced.json --eval_storage_uri=$storage --print_detailed_results
 ```
 
-For **D004**, use the dynamic reference generation and native ADK commands at `04:00 UTC` with `--split holdout --model-dir ml/artifacts/cloud-v2`, a fresh `$runRoot`, and `dynamic_holdout.evalset.json` in place of `dynamic_dev.evalset.json`. The held-out reference includes a locally scored prediction. The dynamic companion checker supports the development split. Review D004 against its saved reference and native result. Keep B006's mocked confirmation result separate from the six native cases. [Held-out results](../evaluation/results/final_summary.md#held-out-evaluation)
+For **D004**, use the dynamic reference generation and ADK evaluation commands at `04:00 UTC` with `--split holdout --model-dir ml/artifacts/cloud-v2`, a fresh `$runRoot`, and `dynamic_holdout.evalset.json` in place of `dynamic_dev.evalset.json`. The held-out reference includes a locally scored prediction. The dynamic companion checker supports the development split. Review D004 against its saved reference and ADK result. Keep B006's mocked confirmation result separate from the six scenarios scored by ADK. [Held-out results](../evaluation/results/final_summary.md#held-out-evaluation)
 
 ```powershell
 uv run --locked pytest tests/test_incident_tool.py -k test_adk_runner_confirmation_boundary

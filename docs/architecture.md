@@ -2,9 +2,9 @@
 
 ## What are we building?
 
-A single ADK agent helps a payment operations team distinguish routine variation from degradation that warrants on-call attention. Investigations use synthetic payments, time-bounded metrics and approved policy. A typical question might be:
+One agent built with Google Agent Development Kit (ADK) helps a payment operations team distinguish routine variation from degradation that warrants on-call attention. Investigations use synthetic payments, time-bounded metrics and approved policy. A typical question might be:
 
-> Why has the payment failure rate increased for card payments in Northern Europe, and should we take action?
+> How far above normal is the failure rate for Northern European card payments, and should we escalate?
 
 To answer, the agent combines three sources of evidence. Gemini interprets the question, chooses which tools to call, and puts the results together.
 
@@ -76,7 +76,7 @@ Local tool calls use local Application Default Credentials (ADC). Agent Runtime 
 | `query_ops_data` | BigQuery | Retrieve scoped metrics and historical baselines. |
 | `predict_incident_risk` | Vertex AI | Score risk over the next 30 minutes from model features. |
 | `get_runbook` | Cloud Storage or approved deployment snapshot | Retrieve the relevant versioned policy. |
-| `create_incident` | Firestore | Create an incident after native confirmation in authorized local operation. |
+| `create_incident` | Firestore | Create an incident after explicit human approval in authorized local operation. |
 
 The tools read the same logical BigQuery schema in two environments. `ops_live` is mutable and supports changing operational scenarios. `ops_eval_v1` is frozen for static regression tests. A configured reference timestamp aligns tool results with the intended observation window.
 
@@ -86,13 +86,13 @@ The predictive ML workflow prepares features in BigQuery, trains two XGBoost ver
 
 1. **Check what happened.** The agent asks the BigQuery tool for card-payment metrics in Northern Europe and the relevant baseline. BigQuery calculates the failure rate from transaction counts.
 2. **Check what might happen next when a forecast is relevant.** The prediction tool gets the model's features for the segment and calls the Vertex AI endpoint. The XGBoost model returns a risk score for the next 30 minutes from the observation time.
-3. **Check what action is appropriate.** The agent retrieves the payment degradation runbook and uses its guidance to recommend next steps. An authorized local operator can request incident creation through the native ADK confirmation flow. The managed deployment stops at recommendations.
+3. **Check what action is appropriate.** The agent retrieves the payment degradation runbook and uses its guidance to recommend next steps. An authorized local operator can request incident creation through the ADK approval prompt. The managed deployment stops at recommendations.
 
 Gemini explains the evidence and its limits. A rise in failures shows that something changed. A high risk score can support acting sooner, but neither establishes the root cause. The answer should say what is observed, what is predicted, and which actions the runbook supports.
 
 ### Agent execution sequence
 
-In the recorded Enterprise investigation, BigQuery reported 208 Northern European card payments and 34 failures in the 03:00–04:00 UTC window. The 16.35% failure rate was 6.32 times baseline. The agent paired these observations and the consecutive 15-minute windows with RB-001's P1 requirements from the labeled deployment snapshot, then recommended escalation. The prediction branch applies when the question calls for a forecast. An explicit incident request is a separate interaction. [Recorded Enterprise investigation](agent-deployment.md#smoke-test-4--policy-grounded-escalation-recommendation)
+In the recorded Enterprise investigation, BigQuery reported 208 Northern European card payments and 34 failures in the 03:00–04:00 UTC window. The 16.35% failure rate was 6.32 times baseline. The agent paired these observations and the consecutive 15-minute windows with the P1 requirements in the packaged copy of the Payment Degradation Runbook, then recommended escalation. The prediction branch applies when the question calls for a forecast. An explicit incident request is a separate interaction. [Recorded Enterprise investigation](agent-deployment.md#smoke-test-4--policy-grounded-escalation-recommendation)
 
 ```mermaid
 ---
@@ -125,7 +125,7 @@ sequenceDiagram
 
 ADK keeps `evidence_registry`, `last_grounding_validation`, and `last_operational_observation` in session state. The callback keeps a prior observation available for a follow-up when the response establishes a single eligible scope. The local approval check uses a separate session key. The write guard also blocks incident creation in evaluation mode. [Evidence handling](agent-grounding-and-evaluation.md#where-evidence-lives-in-adk-state)
 
-The evidence registry persists scoped tool results and their IDs in session state so the agent can cite eligible evidence on later turns. When a draft fails validation, the fallback renders the verified facts and any limitations. A managed runbook lookup that returns 403 can use the packaged policy snapshot. Incident creation is a separate, local-only workflow with its own [approval checks](#human-approval-for-firestore-writes).
+When validation fails, the fallback can render verified facts and limitations. A managed runbook lookup denied by Cloud Storage can use the packaged policy snapshot.
 
 ## Where each component runs
 
@@ -173,44 +173,25 @@ The project has three small policies with known IDs. Gemini chooses a known ID, 
 
 | Runbook | What it covers | Example |
 |---|---|---|
-| [RB-001](../data/runbooks/payment-degradation.md) | Payment degradation and escalation | Card failures are rising in Northern Europe. Check traffic volume, failure rate relative to baseline, and how long the degradation has lasted before recommending escalation. |
-| [RB-002](../data/runbooks/predictive-risk.md) | Interpreting predictive risk | The model flags high risk while current metrics look normal. Check what additional evidence to gather and how to explain the score. |
-| [RB-003](../data/runbooks/incident-management.md) | Incident creation and management | An operator asks to open an incident. Check what confirmation is required, which fields to include, and how to handle duplicates. |
+| [Payment Degradation (RB-001)](../data/runbooks/payment-degradation.md) | Payment degradation and escalation | Card failures are rising in Northern Europe. Check traffic volume, failure rate relative to baseline, and how long the degradation has lasted before recommending escalation. |
+| [Predictive Incident Risk (RB-002)](../data/runbooks/predictive-risk.md) | Interpreting predictive risk | The model flags high risk while current metrics look normal. Check what additional evidence to gather and how to explain the score. |
+| [Incident Management (RB-003)](../data/runbooks/incident-management.md) | Incident creation and management | An operator asks to open an incident. Check what confirmation is required, which fields to include, and how to handle duplicates. |
 
-### When different retrieval approaches fit
-
-| Approach | Good fit | Example |
-|---|---|---|
-| Direct document retrieval | A small set of policies with known IDs and purposes. | The agent needs the incident creation policy, so it asks for `RB-003` and gets the whole runbook. |
-| Keyword search | A larger collection where exact terms, identifiers, or error codes matter. | Search hundreds of support articles for the literal processor error code `PAY-4021`. |
-| Vector search for retrieval-augmented generation (RAG) | A large collection where people describe the same problem in different words. | A user says “payments go through but never show up in the account.” Semantic search can find articles about delayed settlement that use different wording. |
-| Hybrid retrieval with reranking | A complex collection where exact matches and meaning both matter. | Search for a processor error code and a description of a regional outage, then prioritize passages that match both the provider and the symptoms. |
-
-Direct lookup fits this project because the three policies are short and the agent can select among them by purpose. It retrieves the whole policy, which keeps thresholds, exceptions, and authorization rules together. The agent can cite the runbook ID when explaining its recommendation. This is retrieval of external knowledge. The project skips the embeddings, chunking, and ranking pipeline used for larger search problems.
+The three runbooks are synthetic demo policies. Direct lookup keeps each policy's thresholds, exceptions, and authorization rules together. The agent cites the retrieved version when it uses one to explain a recommendation.
 
 ## Human approval for Firestore writes
 
-The managed profile exposes the three investigation tools and blocks incident writes in application code. Authorized local operation exposes the native ADK incident tool, which proposes an incident and requires explicit confirmation. Evaluation mode blocks Firestore writes even when a test reaches the confirmed execution path.
+The managed profile exposes the three investigation tools and blocks incident writes in application code. Authorized local operation exposes the incident tool, which proposes an incident and requires explicit confirmation. Evaluation mode blocks Firestore writes even when a test reaches the confirmed execution path.
 
 An `approved: bool` argument on `create_incident` would let Gemini supply `approved=True` in an ordinary tool call. That value is part of the model's proposal and cannot prove that a human authorized the write.
 
 The application binds confirmation to the proposal and its evidence. Missing or rejected confirmation leads to no write. Changes to the proposal or verified evidence require fresh confirmation.
 
-The [agent assembly](../agent/agent.py) chooses the tool registry from trusted process configuration. The [incident tool](../agent/tools/incident_tool.py) checks the native confirmation and proposal hash, revalidates the evidence, then uses Firestore document creation with a deterministic ID. The [mocked confirmation test](../evaluation/results/holdout-v2/b006-confirmation.md) exercises the approval, rejection and evaluation write guards.
+The [agent assembly](../agent/agent.py) chooses the tool registry from trusted process configuration. The [incident tool](../agent/tools/incident_tool.py) checks the ADK confirmation response and proposal hash, revalidates the evidence, then uses Firestore document creation with a deterministic ID. The [mocked confirmation test](../evaluation/results/holdout-v2/b006-confirmation.md) exercises the approval, rejection and evaluation write guards.
 
 ![ADK confirmation card with versioned runbook references and Reject and Approve controls](screenshots/09b-hitl-incident-confirmation.png)
 
 _The confirmation card shows the policy references attached to the proposal and the controls for approving or rejecting it._
-
-## Design and evaluation takeaways
-
-- **Tool contracts make evidence predictable.** A contract defines what a tool accepts, what it returns, and what failure looks like. The prediction tool takes one region and payment channel. A successful result carries the observation time, forecast horizon, and serving metadata. If features are stale or the endpoint fails, it returns an unavailable status without a score. The agent can handle those cases explicitly, and tests can exercise them without calling the cloud.
-- **Evaluate the agent's trajectory as well as its answer.** A trajectory is the observable sequence of tool calls, arguments, and results. For a question about rising failure rates and escalation, check whether the agent queried the right region, channel, and time, and whether it retrieved the escalation runbook before recommending action. A plausible answer can still come from the wrong segment or unsupported policy assumptions. A simple metrics question may only need one tool call.
-- **Graceful degradation means answering what the evidence still supports.** If the prediction endpoint is unavailable, the agent can still explain the observed failure rate and apply a retrieved runbook where the evidence is sufficient. It should say that the forecast is unavailable. If the runbook is unavailable, it can report the metrics and any available risk score, while leaving policy thresholds and severity unverified.
-
-The [parameterized analytics decision](#why-use-analytical-tools-instead-of-unrestricted-sql) keeps enterprise data access bounded. The [example investigation](#walk-through-the-question) shows how the predictive and generative parts work together: XGBoost supplies a numerical risk score, and Gemini explains what that score adds to the observed evidence and policy.
-
-For practical examples and checks for tool use, answer quality, and authorized actions, see [Agent grounding and benchmark design](agent-grounding-and-evaluation.md).
 
 ## Evaluation and deployment scope
 
