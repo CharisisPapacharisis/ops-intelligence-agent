@@ -1,6 +1,6 @@
 # Predictive ML training and serving workflow
 
-This project uses machine learning to flag payment segments at risk of an incident in the next 30 minutes. A segment is a region and payment channel, such as Northern Europe card payments. The model learns from historical examples and outputs a risk score. An alert threshold turns that score into a decision about whether to flag the segment for attention. See the [model results](predictive-model-results.md) for what changed between versions. Go to [reproduction steps](#reproduce-training-and-serving) if you want to train and serve the model yourself.
+The forecast answers “Which payment segments should we pay attention to over the next 30 minutes?” A segment is a region and payment channel, such as Northern European card payments. XGBoost learns from historical windows and assigns a risk score to current observations. The prediction tool applies an alert cutoff and returns the result to the agent. Actual escalation still depends on observed metrics and runbook conditions. [Model trade-off](predictive-model-results.md) · [Train and serve the model](#reproduce-training-and-serving)
 
 ## Predictive ML lifecycle
 
@@ -77,7 +77,7 @@ At 10:00 in live use, we'd give those features to the saved model and get a risk
 | Validation | Oct 22–25, 2026 | We compared the models and chose where each score should trigger an alert. |
 | Test | Oct 26–30, 2026 | We measured how those fixed choices held up on the newest data. |
 
-We kept the splits in date order to imitate real use: learn from the past, then predict what happens later. Rows whose 30-minute answer window would cross into the next split were excluded. Validation matters because each decision we make using a dataset makes that dataset less useful as an independent final check. We chose the cutoffs on validation and froze them before opening the test split.
+The splits follow time order. Rows whose 30-minute outcome crosses into the next split are excluded. Pick the alert cutoffs on validation and leave them fixed for the test split.
 
 ## XGBoost settings
 
@@ -87,49 +87,18 @@ Both versions use `binary:logistic`, histogram tree building, 100 boosting round
 
 Both versions learn from the same training split. **V1** uses 15-minute transaction count, failure rate, average and p95 latency, plus historical failure-rate and average-latency baselines. **V2** adds trailing-hour failure rate and average latency, and two ratios that compare 15-minute failure rate and average latency with their baselines.
 
-The trainer gives rare incident examples extra weight so they're heard during training. A score of `0.87` still means **risk score 0.87**. Calling it an 87% chance would require calibration evidence showing that incidents actually happened about 87% of the time among comparable examples with that score.
+The trainer gives rare positive windows more weight. A score of `0.87` is uncalibrated. Calling it an 87% chance would require comparable windows at that score to meet the failure criteria about 87% of the time.
 
-The evaluator also reports **feature importance by gain**. Gain reflects how much using a feature in a tree split improved the training objective on average. For v2, the trailing-hour average latency had the highest gain in the saved comparison. That tells us what the fitted model relied on. To judge whether the extra features added value, compare v1 and v2 on the same evaluation rows. A high gain for latency does not establish that latency caused the incidents.
-
-## Which metrics matter for an alert?
-
-- **Recall** answers “Of the real incidents, how many did we catch?” Look here when missed incidents are costly.
-- **Precision** answers “Of the alerts we raised, how many were real incidents?” Look here when false alerts consume on-call time.
-- **False positives and false negatives** put that trade-off in concrete counts: false alarms and missed incidents.
-- **F1** combines precision and recall into one score. We used it to pick a cutoff from the validation grid for each model, which gave **0.4 for v1** and **0.5 for v2**.
-- **Average precision** tells us how well the scores rank incidents across cutoffs. The no-skill baseline is the share of observations that are incidents.
-
-Accuracy is easy to misread here. On the held-out split, only 116 of 2,224 prediction rows met the demo's incident label. A model that never alerted would be about 94.8% accurate and miss every positive window.
-
-At the chosen cutoffs, **v2 raised 129 false alarms versus 407 for v1, and flagged 81 positive forecast windows versus 87**. V2 had higher F1 at those cutoffs, while v1 had slightly higher average precision on the test set. What matters operationally is whether 278 fewer false alarms justify six more missed positive windows. See the [full evaluation record](predictive-model-results.md).
+Trailing-hour average latency had the highest **gain** in v2, meaning it contributed the most on average to improvements in the fitted model's training objective when used in tree splits. Compare the models on the same windows to assess the value of the added features. [Precision, recall and alert counts](predictive-model-results.md)
 
 ## What goes where in Google Cloud
 
-Follow one training run from code to a potential live prediction.
-
-| Component | What it holds or does in this project |
+| Component | Role in this project |
 |---|---|
-| Artifact Registry | Stores the **trainer image**, a Docker package of the training code and dependencies. Both Vertex AI jobs use `trainer:v1`. Here, the image tag identifies the trainer software, while `--model-version` selects which features to train with. |
-| Cloud Storage | Stores the train and validation CSVs used by the cloud jobs, plus each run's output files. The fitted `model.bst`, feature schema, and metrics live under that run's GCS prefix. |
-| Vertex AI Experiments | Records what was tried and how it scored. The logger copies parameters and validation metrics from the saved training report and records the model's GCS URI for reference. |
-| Vertex AI Model Registry | Catalogs models and their managed versions. Registering a model gives the chosen artifact an identity that can be used for deployment. |
-| Vertex AI prediction endpoint | Serves a deployed model. In live use, a caller would send the current payment features and receive a score from the model loaded by the endpoint. |
-
-The comparison in this guide loads the downloaded models directly and runs inference locally. The registry and endpoint describe where a selected model fits into the serving architecture. Training, logging an experiment, registering a model, and deploying it are separate actions.
-
-### Three terms used in serving
-
-| Term | What it practically represents |
-|---|---|
-| Registered model | A managed entry in Model Registry that associates a trained model artifact with its serving configuration, such as the container that can load it. |
-| Endpoint | An authenticated API address that accepts prediction requests. |
-| Deployed model | A model version loaded onto serving infrastructure and associated with an endpoint. It handles prediction requests routed to it. |
-
-The recorded workflow registered v1 and v2, prepared a positional-input serving copy and exercised online serving and canary routing. A registered version can be kept for later use after the serving replica is undeployed. [Serving targets](../Makefile) · [Canary exercise](#canary-and-rollback-exercise)
-
-![Vertex AI Model Registry listing three versions, including the positional v2 serving copy](screenshots/04-model-registry-versions.png)
-
-_Registry version 3 is the positional-input serving copy and carries both the `v2` and `v2-serving-001` aliases._
+| Artifact Registry | Stores the shared `trainer:v1` image. The job's `--model-version` selects which features to train with. |
+| Cloud Storage | Holds train and validation CSVs plus each run's fitted `model.bst`, ordered feature schema and metrics. |
+| Vertex AI Experiments | Records training parameters, validation scores and the model's Cloud Storage URI. |
+| Model Registry and prediction endpoint | The registry links a saved model and its serving configuration. The endpoint routes requests to deployed versions of that model. |
 
 ### Which ID identifies what?
 
@@ -140,7 +109,9 @@ _Registry version 3 is the positional-input serving copy and carries both the `v
 | Endpoint ID | The prediction API resource that accepts requests. | `100001` identifies `ops-incident-risk-endpoint`. |
 | Deployed model ID | A particular deployment of a model version on an endpoint. | Vertex AI assigns this ID. Look for it in `deployedModels` when you describe the endpoint. |
 
-When deploying, we use the endpoint ID to choose **where** to serve and the model version to choose **what** to serve. Once deployed, traffic percentages are keyed by **deployed model ID** within that endpoint. That matters if two versions share an endpoint and you want to split traffic between them.
+Registry version 3 is the positional-input copy, aliased as `v2` and `v2-serving-001`. The original v2 artifact expected embedded feature names. The export accepts the endpoint's ordered arrays and was checked for matching scores. Changing the alias alone leaves endpoint routing in place. [Serving export](../ml/export_serving_model.py) · [Canary and rollback](#canary-and-rollback-exercise)
+
+![Vertex AI Model Registry listing three versions, including the positional v2 serving copy](screenshots/04-model-registry-versions.png)
 
 ## Reproduce training and serving
 
@@ -160,49 +131,15 @@ For training without a Vertex custom job, run `make ml-local-train-v1 ml-local-t
 
 _The v2 custom training job uses `trainer:v1` with staged training and validation inputs._
 
-### Training versus prediction containers
-
-| | Custom training container | Google's prebuilt prediction container |
-|---|---|---|
-| Contains | Our training code and its libraries | An inference server program and the libraries it needs |
-| Input | Historical training and validation data | Numerical features for a payment segment |
-| Output | A fitted model file (`model.bst`) and training metadata | An incident-risk score for each prediction request |
-| How it runs | A temporary job that exits after writing artifacts | A running program that listens for prediction requests while deployed |
-| Maintained by | This project | Google |
-| Image stored in | Our Artifact Registry repository | Google's container repository |
-
-Here, **server** means a program that listens for requests and sends back responses. The prediction image packages that program. When Vertex AI starts the container on a machine, the program loads our trained model, waits for a request, scores the incoming features, and returns the result. The endpoint is the API address the caller uses to reach it. In our offline comparison, `evaluate.py` did the scoring directly from a CSV and then exited.
-
 ### What happens during deployment
 
-Like a managed training job, deployment starts by allocating a machine. In this case, Vertex AI configures it to serve predictions.
-
-1. Vertex AI provisions the requested serving machine and pulls Google's XGBoost prediction image.
-2. The container starts its prediction server and loads our existing `model.bst` from Cloud Storage.
-3. Vertex AI checks that the server is ready and healthy before routing endpoint traffic to it.
-
-Provisioning, pulling the image, loading the model, and passing the checks can take several minutes or longer. The model's fitted trees stay the same throughout. Deployment just makes the saved model available to score requests.
+The custom training image runs a temporary job and saves the fitted model. At deployment, Vertex AI starts Google's prebuilt XGBoost server, loads the saved model from Cloud Storage, and routes requests after the health checks pass. Provisioning can take several minutes.
 
 ![Vertex AI endpoint showing the v2 serving copy ready with full traffic and one replica](screenshots/05-prediction-endpoint.png)
 
-_In this recorded deployment, registry version 3 receives 100% of endpoint traffic and runs with one replica._
+### Canary and rollback exercise
 
-### Model deployment strategies
-
-| Strategy | What happens during the release | Main trade-off |
-|---|---|---|
-| Direct replacement | Send all production traffic to the new model in one switch. | Simple to operate, but a regression can affect every request immediately. |
-| Canary deployment | Send a small share of production traffic to the candidate while the current model serves the rest. Increase the candidate's share as evidence supports it. | Limits initial exposure, but requires enough traffic and monitoring to judge the result. |
-| Blue-green deployment | Keep the current and candidate serving environments ready, then switch traffic between them. | The previous environment is available for a fast rollback, at the cost of running both during the transition. |
-| Shadow deployment | Send copies of production requests to the candidate while the current model supplies the user-facing response. | Lets you observe the candidate without changing user responses. It requires request mirroring or application-level integration and adds inference load. |
-
-Vertex AI can host multiple deployed models on one endpoint and route percentages of requests by deployed model ID. That lets us adjust the split while callers keep using the same API address. A traffic split sends each request to a deployment. Shadow testing requires a separate way to copy requests. [Google Cloud traffic-splitting documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api#splitting_traffic)
-
-The practical exercise focuses on **canary deployment and rollback**. Start with a small share for the candidate, such as 10%, and compare errors, latency, and alert behavior with the current model. If the candidate regresses, restore 100% of traffic to the previous healthy deployment. Keep that deployment available until the canary decision is made. The other strategies are included for context.
-
-#### Canary and rollback exercise
-
-We kept the stable and canary deployments on endpoint `100001` and changed the routing in this order:
+A canary gets a share of requests while the stable model stays ready. In production, a small initial share gives you time to compare errors, latency and alert behavior before increasing traffic. The sandbox used a 50/50 split to exercise routing on endpoint `100001`. [Vertex AI traffic splitting](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api#splitting_traffic)
 
 | Step | Stable | Canary | Purpose |
 |---|---:|---:|---|
@@ -223,7 +160,7 @@ gcloud.cmd ai endpoints update YOUR_ENDPOINT_ID --project=YOUR_PROJECT_ID --regi
   --traffic-split="YOUR_STABLE_DEPLOYED_ID=100,YOUR_CANARY_DEPLOYED_ID=0"
 ```
 
-Use the JSON request below to check which `deployedModelId` served one request. At a mixed split, `uv run --locked python -m ml.check_canary` sends 30 independent requests and summarizes the observed routing. Small samples can differ from the configured percentages.
+Use the JSON request below to check which `deployedModelId` served one request. At a mixed split, `uv run --locked python -m ml.check_canary` sends 30 independent requests and summarizes the observed routing. Small samples can differ from the configured percentages, so this exercise checks routing and rollback mechanics.
 
 ### What a prediction request looks like
 
@@ -273,47 +210,16 @@ Using the same feature definitions reduces **training-serving skew**, where a va
 
 From the repository root, `make ml-cloud-predict-segment` checks the full path from BigQuery features to Vertex AI scoring. To inspect just the BigQuery feature row, run `uv run --locked python -m ml.predict --region northern_europe --channel card --features-only`.
 
-**Versioning and experiment tracking** help answer a question you may have months later: “Which model produced this result, and how was it trained?” For this project, keep track of the trainer image, dataset version, model version, and run prefix. Two models can both use the v2 features and still be different fitted models from different runs. Within a run, the feature schema preserves the input order, the metrics record the training configuration and validation scores, and the comparison report records the cutoffs used for evaluation.
+For a reproducible release, record the trainer image, dataset version, model version and artifact prefix. The saved schema preserves input order and the comparison report preserves alert cutoffs.
 
-## Architecture takeaways
+## Replica settings and serving costs
 
-| Decision | Why it matters | What it looked like here |
-|---|---|---|
-| Track releases in Model Registry | A central record helps you identify which artifacts are available, approved for use, or deployed. | The original v2 artifact and the positional-input serving copy are separate registry versions, even though they use the same fitted trees. |
-| Record exact versions and use aliases deliberately | Version IDs make releases reproducible. Aliases give callers a stable name that can move between versions. | The client resolves `v2` and checks the version that actually served the request. To roll back live traffic, route it to a healthy prior deployment or redeploy that version first. Moving the alias alone does not switch traffic. |
-| Separate registration from deployment | Registration makes an artifact available to deploy. Deployment starts the infrastructure that can serve it. | The corrected copy had its own registry version before it appeared as a deployed model on endpoint `100001`. |
-| Treat online inference as an API with an input contract | Live callers need a repeatable way to send features and receive a score. The serving container must also be able to load and score those inputs. | The endpoint accepted a positional JSON array. The original model expected embedded feature names, so we exported a serving copy and checked that it returned the same score. |
-| Reuse feature definitions across training and serving | Shared calculations reduce training-serving skew. A request can succeed technically while using the wrong units or feature meanings. | Both paths use `ml_features.sql`, and the client sends the ten v2 features in schema order. |
-| Size replicas for availability, throughput, and cost | A replica is a running copy of the serving process. More replicas can handle more concurrent requests and reduce dependence on any one replica, while increasing compute usage. | The deployment uses one minimum and one maximum replica. That keeps one copy ready and caps scaling at one. |
-| Account for idle serving compute | A traffic split controls routing. A deployed replica can still consume compute when it receives no traffic. | After a replacement passes its smoke test, undeploy the previous model to release its replica. The registered version can stay in the registry. |
+A replica is a running copy of the prediction server. The recorded deployment used a minimum and maximum of one replica. Production limits depend on expected traffic, latency targets and load tests. In the canary exercise, routing 0% of traffic to a model still left its minimum replica running. Undeploy unused models to release that compute. [Scaling options](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/autoscaling) · [Sandbox costs](costs-and-decisions.md#principal-cost-drivers)
 
-## Autoscaling and serving economics
+## Where to find the code
 
-A **replica** is a running copy of the model's serving process. Horizontal autoscaling adds or removes copies as demand changes. The minimum sets how many replicas the deployment keeps ready, and the maximum caps how far it can scale. [Vertex AI autoscaling documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/autoscaling)
-
-| Configuration | Minimum replicas | Maximum replicas | What this means in practice |
-|---|---:|---:|---|
-| Current lab deployment | 1 | 1 | One replica stays ready. There is no room to add replicas automatically when demand rises. |
-| Example production deployment | 2 | 10 | Two replicas stay ready. Vertex AI can add capacity as demand rises, up to ten replicas, then scale back toward two. |
-
-For a customer, a higher minimum keeps more capacity ready for bursts and reduces dependence on a single replica. It also raises the idle compute cost. A higher maximum gives the deployment room to handle heavier traffic, but additional replicas take time to start. Choose both limits using expected traffic, latency targets, and load tests.
-
-During our canary exercise, the stable and canary deployments each had their own replica settings. Rolling back to 0% canary traffic stopped routing requests to it. Its minimum replica could still run and incur charges until we undeployed it. [Google Cloud serving pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing)
-
-### Alternatives to a continuously deployed endpoint
-
-This project uses online inference so the agent can look up a forecast during an investigation. A scheduled dashboard could use batch predictions, and a SQL workflow could score a supported model inside BigQuery. For a lightly used API, demand-based container serving trades a possible cold start for fewer idle instances. [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions) · [BigQuery feature serving](https://docs.cloud.google.com/bigquery/docs/feature-serving) · [Cloud Run autoscaling](https://docs.cloud.google.com/run/docs/about-instance-autoscaling)
-
-## How the files connect
-
-| Step | File | What it produces or controls |
-|---|---|---|
-| Summarize | [`metrics_15min.sql`](../data/sql/metrics_15min.sql) and [`baseline_metrics.sql`](../data/sql/baseline_metrics.sql) | Recent payment metrics and historical norms in BigQuery. |
-| Build examples | [`ml_features.sql`](../data/sql/ml_features.sql) and [`ml_training.sql`](../data/sql/ml_training.sql) | The first computes features. The second uses frozen evaluation data, attaches labels, and assigns splits. |
-| Export | [`prepare_ml_data.py`](../data/prepare_ml_data.py) | Writes `train.csv`, `validation.csv`, and `test.csv` from the BigQuery training table. |
-| Train | [`train.py`](../ml/train.py) | Reads train and validation CSVs and saves the fitted `model.bst`, ordered `feature_schema.json`, and training-run `metrics.json`. |
-| Run remotely | [`Dockerfile`](../ml/Dockerfile), [`requirements.txt`](../ml/requirements.txt), and the [v1](../ml/custom-job-v1.yaml) and [v2](../ml/custom-job-v2.yaml) job configs | Package the same trainer for Vertex AI. The job config chooses the feature set, inputs, and artifact destination. The image tag identifies the trainer software. |
-| Compare | [`evaluate.py`](../ml/evaluate.py) | Loads saved models and runs inference with features in the correct order. It sweeps cutoffs on validation, uses explicit fixed cutoffs on test, and saves a comparison JSON. |
-| Record | [`log_experiments.py`](../ml/log_experiments.py) | Copies existing training-run settings and validation metrics into Vertex AI Experiments. It records the trainer's default-cutoff metrics from `metrics.json`. The chosen-cutoff and held-out comparisons are in the evaluator's separate reports. |
-
-The [Makefile](../Makefile) runs both model comparisons on your machine. `ARTIFACT_SOURCE=cloud` selects downloaded Vertex AI models and `ARTIFACT_SOURCE=local` selects models trained locally.
+| Task | Files |
+|---|---|
+| Build and export examples | [Feature SQL](../data/sql/ml_features.sql) · [Label and split SQL](../data/sql/ml_training.sql) · [CSV export](../data/prepare_ml_data.py) |
+| Train and compare | [Trainer](../ml/train.py) · [Model comparison](../ml/evaluate.py) · [Experiment logging](../ml/log_experiments.py) |
+| Serve and verify | [Serving export](../ml/export_serving_model.py) · [Prediction client](../ml/predict.py) · [Make targets](../Makefile) |

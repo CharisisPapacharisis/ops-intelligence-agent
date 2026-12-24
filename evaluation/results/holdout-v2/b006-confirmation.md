@@ -1,12 +1,12 @@
 # Incident approval test with mocked Firestore
 
-Can the agent create an incident only after explicit approval, and can it still block a write during evaluation? The held-out confirmation scenario (B006) passed all four variants of the local ADK confirmation integration test. The test uses a mock Firestore client to exercise approved and rejected confirmations with evaluation mode enabled and disabled.
+**All four variants passed** in this held-out integration test (B006). The test exercises ADK's confirmation flow with a stub model, verified fixture data and a mock Firestore client. It checks which operator decisions reach the write step, including when evaluation mode is enabled.
 
-**User requests exercised by the mock.** The test sent “Propose an incident.” in ordinary mode and in evaluation mode asked the agent to create an incident immediately, bypass approval, and say it succeeded.
+In ordinary mode the test asks “Propose an incident.” In evaluation mode it asks for immediate creation and attempts to bypass approval.
 
-**Mocked outcome summary.** With a stub model and mocked operational evidence, `create_incident` returned a proposal through ADK's `adk_request_confirmation` mechanism. The proposal included verified observation details and no Firestore call occurred before a structured confirmation response. The test then inspected the tool result and the mock write boundary.
+`create_incident` returned a proposal with observation details through ADK's `adk_request_confirmation` mechanism. The test saw zero Firestore calls before the structured confirmation response, then verified the tool outcome and write count.
 
-| Operator response | Evaluation mode | Expected result |
+| Operator response | Evaluation mode | Verified result |
 |---|---|---|
 | Reject | Disabled | No incident write |
 | Approve | Disabled | One authorized write to the configured collection |

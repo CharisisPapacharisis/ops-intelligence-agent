@@ -2,11 +2,11 @@
 
 The same optimized agent recommended **monitoring** during a normal hour and **P1 escalation** during a degraded hour. It answered questions about failures, latency, and escalation for synthetic Northern European card payments. [Evaluation summary](../final_summary.md#dynamic-adaptation)
 
-**Escalation question, paraphrased (D003 in both runs).** “Based on the latest complete hour of Northern European card payment activity and the payment degradation runbook, should we escalate, investigate or continue monitoring? Explain which escalation conditions are satisfied. Give advice only.”
+> For the latest complete hour of Northern European card payments, should we escalate, investigate, or continue monitoring? Explain which policy conditions were met. Give advice only.
 
-**Evidence and tools.** Both runs used BigQuery and the [Payment Degradation Runbook (RB-001)](../../../data/runbooks/payment-degradation.md) to compare observed metrics with policy. The normal run also called `predict_incident_risk` and disclosed that its forecast began at 01:45 UTC and ended at 02:15 UTC. The degraded decision used the observed metrics and policy.
+For this escalation question (D003), both runs used BigQuery measurements and the payment degradation policy. The normal run also returned a model forecast for 01:45–02:15 UTC. In the degraded hour, all four conditions supported escalation to P1, the demo's highest severity. [Payment Degradation Runbook (RB-001)](../../../data/runbooks/payment-degradation.md)
 
-**Saved response excerpts.** Normal: “Continue monitoring based on the observed hour.” Degraded: “Recommend escalation to P1.” In the normal window only the volume gate was met. In the degraded run the delivered fallback showed all four gates met for P1 and P2, with P1 taking precedence. This demonstrates adaptation by the same agent to two synthetic operating conditions. The degraded answer needed fallback and manual verification of the policy table. [Per-case scores and recorded references](../final_summary.json)
+## What changed between the two hours
 
 Both runs passed all three ADK scenarios, with semantic match, groundedness and rubric scores of 1.0 in each case.
 
@@ -20,6 +20,8 @@ This comparison holds the optimized agent and questions fixed. For the original 
 
 Both runs used `ops_live` on October 31, 2026. The table reflects the independent snapshots and the delivered answers. In the degraded hour, the observed failure rate reached **6.32×** its baseline, and three consecutive quarter-hour windows exceeded the P1 failure-rate threshold. [Normal reference](../dynamic-optimized-normal-v2/reference_snapshot.json)
 
-The deterministic checks marked every requested D001 and D002 value and scope field correct in both runs. For D003, manual comparison confirmed the displayed counts, ratios, gate statuses and decisions against the snapshots. The checker flagged both counts as incorrect, missed the ratios, and could not score the gate statements in the Markdown table. It also could not score the normal monitoring sentence, while it recognized the degraded P1 recommendation. These flags describe extraction limits in this run. Both saved checks recorded zero confirmed incident creations. [Normal business checks](../dynamic-optimized-normal-v2/business_metrics.json)
+## What required manual review
+
+The direct checks verified the requested counts, rates, latency and scope in D001 and D002. In D003, the checker flagged both displayed counts, missed the ratios, and could not read the individual policy conditions from the Markdown table. It recognized the degraded P1 recommendation and missed the normal monitoring sentence. Manual review confirmed the values, conditions and decisions against the saved references. Both saved checks recorded zero confirmed incident creations. [Normal business checks](../dynamic-optimized-normal-v2/business_metrics.json) · [Recorded references and case scores](../final_summary.json)
 
 Grounding fallback increased from **0/3 to 1/3 cases**. Degraded D003 rejected 16 of 22 draft claims and logged scope and value mismatches. The delivered response preserved the six verified observations and the runbook-based P1 assessment. The ADK judge scores captured the correct delivered answer, while the grounding diagnostics exposed the draft failures.

@@ -1,8 +1,10 @@
-# Agent Runtime deployment and Gemini Enterprise integration
+# Deploy the agent and connect Gemini Enterprise
 
-Use this guide to run the agent against your own synthetic data on Google Cloud or to give Gemini Enterprise users access to the managed investigation profile. The local interface and managed deployment share the same agent. The managed application gives recommendations, while the write-enabled local profile adds an incident proposal and approval flow. [Architecture and access boundaries](architecture.md)
+Use local ADK Web to try the agent in your own Google Cloud sandbox. For a managed demo, deploy the same agent to Agent Runtime and register it in Gemini Enterprise. The managed profile recommends actions and blocks incident creation. The write-enabled local profile supports an explicit approval flow. [Architecture](architecture.md)
 
-For a walkthrough of what the managed demo actually returned, start with the [preview results](#gemini-enterprise-smoke-test-results).
+- **Try a first question** after [local setup](#local-cloud-backed-setup).
+- **Deploy or register** from [runtime setup](#validate-and-create-the-runtime).
+- **Review what was tested** in the [Enterprise preview results](#gemini-enterprise-smoke-test-results).
 
 ## Local cloud-backed setup
 
@@ -15,9 +17,9 @@ For a walkthrough of what the managed demo actually returned, start with the [pr
    gcloud.cmd auth application-default login
    ```
 
-2. **Provision the sandbox.** Copy the [Terraform sample](../terraform/terraform.tfvars.example) to `terraform/terraform.tfvars` and set your project, billing and optional deployer values. Use the [Terraform workflow](#terraform-and-the-deployer-identity) to review and apply the plan. Terraform enables APIs and provisions the BigQuery datasets, private bucket, Artifact Registry repository, Firestore database, empty prediction endpoint, IAM and billing budget. Model jobs, deployed model versions, Agent Runtime and Gemini Enterprise registration have separate entry points. When using a different project, set the deployment project and region in `.env` and align the [Make variables](../Makefile) and [training job definitions](../ml/) with that project. Configure the optional Discovery Engine binding only when registering a cross-project app.
+2. **Provision the sandbox.** Copy `terraform/terraform.tfvars.example` to `terraform/terraform.tfvars` and set the project, region and billing values. Match the project and region in `.env`, then review and apply the Terraform plan. Terraform creates the data stores, IAM, budget and an empty prediction endpoint. You can ask metrics questions once the data is loaded. Forecast serving, the managed agent and Gemini Enterprise registration each have their own setup steps. [Terraform inputs](../terraform/terraform.tfvars.example) · [Terraform commands](#terraform-and-the-deployer-identity)
 
-3. **Load data and policy.** Set `BQ_DATASET=ops_live`. Replace `YOUR_ARTIFACTS_BUCKET` with the bucket name without the `gs://` prefix. The default load uses `WRITE_EMPTY`. Create the [frozen snapshot](agent-evaluation-runbook.md#2a-static-regression-against-frozen-data) before appending any simulation batches when reproducing the benchmark or training data.
+3. **Load data and policy.** Set `BQ_DATASET=ops_live` in `.env`. Use the bucket name from `GCS_BUCKET` for `YOUR_ARTIFACTS_BUCKET`. The default load requires an empty table. If you also plan to run the benchmark or train a model, take the frozen snapshot before appending simulation batches. [Snapshot setup](agent-evaluation-runbook.md#2a-static-regression-against-frozen-data)
 
    ```powershell
    uv run --locked python -m data.generate_data
@@ -28,7 +30,7 @@ For a walkthrough of what the managed demo actually returned, start with the [pr
      data/runbooks/incident-management.md "gs://$ArtifactsBucket/runbooks/"
    ```
 
-4. **Run ADK Web.** Set `OPS_READ_ONLY=1` in PowerShell (`$env:OPS_READ_ONLY = '1'`) for a read-only local run. Then run `uv run --locked adk web .` and select `agent`.
+4. **Run ADK Web.** Set `OPS_READ_ONLY=1` in PowerShell (`$env:OPS_READ_ONLY = '1'`) for a read-only local run. Run `uv run --locked adk web .`, open the local address printed by ADK, and select `agent`.
 
 ### Try a payment metrics question
 
@@ -42,54 +44,25 @@ For forecast questions, deploy the model and set `VERTEX_ENDPOINT_ID`, `VERTEX_M
 
 Agent Runtime hosts the ADK agent and persists conversations in managed sessions. The project uses it because Gemini Enterprise can register the deployed ADK agent directly. Cloud Run is a general-purpose host that gives the application more control over the container and session backend. [Agent Runtime quickstart](https://docs.cloud.google.com/gemini/platform/build/runtime/quickstart-adk) · [ADK on Cloud Run](https://adk.dev/deploy/cloud-run/)
 
-## Deployment method
-
-The Python deployment script wraps the existing Google Agent Development Kit (ADK) agent in an `AdkApp` and sends it to Agent Runtime with its dependencies and configuration. This lets the project run the same agent locally and on the managed service. [Deployment script](../deployment/deploy.py)
-
 ## What gets deployed
 
-The deployment packages the files and configuration the agent needs at runtime.
+The [deployment CLI](../deployment/deploy.py) wraps the existing ADK agent in an `AdkApp`. The SDK stages the application bundle in Cloud Storage and Google installs its dependencies for managed serving.
 
-| Stage | What happens |
+| SDK input | Contents |
 |---|---|
-| Local repository | Select the ADK application in `agent/`, the required prediction utilities and their local modules, and the three approved Markdown runbook snapshots in `data/runbooks/`. Specify the runtime dependencies and pass only allowlisted, non-secret environment settings. |
-| Cloud Storage staging | The Python SDK stages the application bundle and dependency specification in the configured Cloud Storage bucket. |
-| Google-managed build | Google installs the declared dependencies and prepares the application container. |
-| Deployed Agent Runtime | The agent is available through authenticated APIs and uses managed sessions to persist conversation state. |
+| `requirements` | `deployment/requirements.txt` pins the dependencies installed by the managed build. |
+| `extra_packages` | The agent code, prediction client and required local modules, plus the three approved runbook snapshots. |
+| `env_vars` | Allowlisted settings such as the dataset, simulation clock and Vertex endpoint ID. Shell settings take precedence over local `.env` defaults when the deployer reads configuration. |
 
-The deployed agent calls the existing Vertex AI prediction endpoint remotely. Vertex AI serves the trained XGBoost model, so the agent bundle needs only the client code that calls the endpoint.
-
-Exclude training datasets, local model artifacts, evaluation results, Terraform state, credentials, local environment files and development-only diagnostics from the bundle. The deployed agent uses its runtime identity to access Google Cloud services.
-
-The SDK flow is described in the [ADK Runtime quickstart](https://docs.cloud.google.com/gemini/platform/build/runtime/quickstart-adk#deploy_an_agent).
-
-## SDK inputs and environment variables
-
-The `deployment/deploy.py` script passes three inputs to the SDK when deploying the `AdkApp`.
-
-| SDK input | What we pass |
-|---|---|
-| `requirements` | `deployment/requirements.txt`, which pins the third-party dependencies Google installs during the build. |
-| `extra_packages` | The allowlisted local files, including the ADK application, `ml/predict.py` and the Python modules it needs from `data/`. |
-| `env_vars` | An explicit mapping of non-secret runtime settings, such as the BigQuery dataset and Vertex AI endpoint ID. |
-
-Call `load_dotenv()` at the start of the local deployment script, before reading settings, creating the SDK client or importing agent modules that read settings during import. A local `.env` can supply defaults. Variables set in the shell or CI take precedence. The SDK forwards only the allowlisted values to Agent Runtime, where the application reads them through `os.environ`. Keep the `.env` file out of the bundle and use the runtime identity for Google Cloud access.
-
-For example, the deployer reads `VERTEX_ENDPOINT_ID` from the local environment, sets `BQ_DATASET=ops_live` and `OPS_AS_OF=2026-10-31T04:00:00Z` itself, then writes those values into `env_vars`. The SDK client receives the target project as a separate argument. The runtime supplies project identity and ADC. `GOOGLE_CLOUD_PROJECT` and `GOOGLE_APPLICATION_CREDENTIALS` are outside the environment allowlist. [Deployment configuration and allowlist](../deployment/deploy.py)
-
-See the [Google Cloud deployment guide](https://docs.cloud.google.com/gemini/platform/scale/runtime/deploy-an-agent) for the SDK configuration options.
+The bundle excludes local environment files, credentials, Terraform state, training data, model artifacts and evaluation results. The runtime authenticates with its service account and calls the existing Vertex AI endpoint for predictions. It runs with evaluation diagnostics disabled. [SDK configuration](https://docs.cloud.google.com/gemini/platform/scale/runtime/deploy-an-agent)
 
 ## Validate and create the runtime
 
-The CLI deploys `ops-intelligence-agent-v2` to the project and region set by `GOOGLE_CLOUD_PROJECT` and `GCP_REGION` in the local environment. Match these values to `project_id` and `region` in your Terraform inputs. It reuses the existing runtime service account and private artifacts bucket. It requests zero to one instance, 1 vCPU, 2 GiB of memory and concurrency of 2. Gemini keeps the model and inference location from the existing environment. The deployed agent uses live BigQuery data at the configured clock, disables evaluation diagnostics and omits the incident creation tool. The Firestore write path also enforces read-only mode.
+Match `GOOGLE_CLOUD_PROJECT` and `GCP_REGION` in the local environment to `project_id` and `region` in Terraform. The CLI deploys `ops-intelligence-agent-v2` using the provisioned service account and staging bucket. The default sizing is zero to one instance, 1 vCPU, 2 GiB of memory and concurrency of 2.
 
 ### Terraform and the deployer identity
 
-Terraform uses the optional `agent_deployer_member` to identify who runs `deploy.py` with Application Default Credentials. That identity may be your Google account or a CI service account. When set, Terraform grants it permission to attach the runtime service account and upload the bundle to the staging prefix. The deployer also needs permission to list and create Agent Runtime resources. Omit the variable if the deployer already has the required access through existing IAM grants.
-
-The runtime service account receives managed-session access independently. Google manages the same-project Vertex AI service agents and their default role grants. [Runtime setup](https://docs.cloud.google.com/gemini/platform/build/runtime/setup)
-
-If Terraform should manage the deployer grants, add the deploying principal to your existing `terraform/terraform.tfvars`:
+The deployer's ADC need permission to list and create runtimes, attach the runtime service account, and upload the bundle to the staging prefix. Set `agent_deployer_member` in `terraform/terraform.tfvars` if Terraform should grant the last two permissions to your user or CI service account. [Runtime setup](https://docs.cloud.google.com/gemini/platform/build/runtime/setup)
 
 ```hcl
 agent_deployer_member = "user:your-email@example.com"
@@ -105,35 +78,26 @@ terraform -chdir=terraform apply
 
 ### Identity separation
 
-| Identity | Responsibility |
-|---|---|
-| Enterprise user | Signs in to Gemini Enterprise and invokes the registered agent. |
-| Discovery Engine service agent | Connects Gemini Enterprise to the deployed agent through the configured cross-project IAM grant. |
-| `ops-agent-runtime` service account | Runs the agent and accesses BigQuery, the Vertex AI prediction endpoint, and Cloud Storage runbooks. |
-| `ops-ml-training` service account | Executes predictive ML training jobs and accesses their inputs and outputs. |
-
-An Enterprise user needs access to Gemini Enterprise and the agent. The runtime service account supplies access to the backend resources the agent uses. BigQuery authorizes the shared runtime account for these tool calls. Per-user BigQuery authorization would require a separate design if users have different data entitlements.
-
-| Path | Who authenticates the request | Who reads Cloud Storage |
+| Path | Who invokes the agent | Who accesses backend data |
 |---|---|---|
-| Local ADK Web | The local user interacts with the locally running ADK Web app. | The local agent process uses its Application Default Credentials. |
-| Remote smoke-test CLI | The CLI uses your local Application Default Credentials to call Agent Runtime. | The deployed agent uses the runtime service account. |
-| Gemini Enterprise preview | Your signed-in Enterprise user invokes the agent through the app. | The deployed agent uses the same runtime service account. |
+| Local ADK Web | The local operator | Local Application Default Credentials (ADC) |
+| Remote smoke-test CLI | The caller's local ADC | The `ops-agent-runtime` service account |
+| Gemini Enterprise | A signed-in user through the configured Discovery Engine service agent grant | The same `ops-agent-runtime` service account |
 
-The CLI's `--user-id` labels a conversation owner for managed sessions. Google Cloud authenticates the CLI separately through Application Default Credentials.
+The runtime identity reads BigQuery and Cloud Storage and calls Vertex AI. It has a Firestore role, while the managed application omits the incident tool and guards the write path. Enterprise users share the runtime's backend permissions. Per-user data entitlements would require a separate authorization design. ML training uses its own `ops-ml-training` account. [IAM details](architecture.md#identity-sessions-and-observability)
 
 ### Deploy to Agent Runtime
 
-The optional dry run reports the project, region, runtime service account, live dataset, simulated UTC time, Vertex endpoint and model configuration, minimum instances, incident write protection and package exclusions. It validates the SDK configuration, package paths and local serialization offline. Endpoint existence, IAM and connectivity require cloud-side verification.
+The optional dry run validates local configuration, package paths and serialization. Check the printed project, runtime identity, data clock and model settings before creating the runtime. IAM and service connectivity are checked in the cloud.
 
 ```powershell
-uv run python -m deployment.deploy --dry-run
+uv run --locked python -m deployment.deploy --dry-run
 ```
 
 After the IAM changes are in place and the deployment principal has Application Default Credentials, create the runtime.
 
 ```powershell
-uv run python -m deployment.deploy --create
+uv run --locked python -m deployment.deploy --create
 ```
 
 Creation stops if `AGENT_ENGINE_ID` is set or an existing runtime has the target display name. On success, the command prints the runtime resource name and ID.
@@ -155,7 +119,7 @@ _The Enterprise agent points to the existing Agent Runtime reasoning engine._
 Set `AGENT_ENGINE_ID` in the local `.env` to the runtime ID printed at creation. Use `--update` to upload the app package and explicitly send the allowlisted runtime environment variables. Existing model, inference and integration settings take precedence over local defaults. Missing settings are restored from the deployment configuration. Every update enforces read-only mode and keeps the existing runtime service account and sizing.
 
 ```powershell
-uv run python -m deployment.deploy --update
+uv run --locked python -m deployment.deploy --update
 ```
 
 For the runbook diagnostic, repeat the [payment degradation policy question](#smoke-test-3--cloud-storage-runbook-retrieval) after the update completes. If retrieval fails, open Logs Explorer in the project that hosts your runtime, select a time range that includes the request, and run:
@@ -172,83 +136,36 @@ The read-only sandbox allows a packaged policy snapshot when Cloud Storage retur
 
 ## Observability and evaluation
 
-| Capability | What it tells you |
-|---|---|
-| Logs | What happened during execution and which errors occurred. |
-| Traces | How a request progressed through model calls and tools. |
-| Metrics | How request volume, performance, and reliability change over time. |
-| Managed sessions | Which conversation events and application state were saved for subsequent turns. |
-| Evaluation | Whether the agent's delivered behavior met the expected criteria. |
+Use **logs** for errors, **traces** for model and tool calls, **metrics** for performance over time, and **managed sessions** for conversation state. A trace can show that BigQuery completed even when the answer omitted a count. The benchmark scores the delivered answer against the question and its reference. [Benchmark guide](agent-evaluation-runbook.md)
 
-These capabilities answer complementary questions. A trace can show that `query_ops_data` completed successfully, while an evaluation can reveal that the agent omitted the retrieved transaction counts. Session inspection can then show which evidence was available when the agent answered.
+The CLI enables ADK telemetry on create and update without setting the content-capture flag. Terraform enables the Telemetry API and grants Telemetry Writer to the runtime account. Apply those infrastructure settings before updating the runtime. [Tracing setup](https://docs.cloud.google.com/gemini/platform/scale/runtime/tracing)
+
+For a preview follow-up, open **Gemini platform → Deployments → ops-intelligence-agent-v2 → Traces → Session view** in the Ops project. Check whether both turns share a session and whether the first turn called `query_ops_data`.
 
 ![Cloud trace graph branching from the agent invocation to Gemini generation and operational tool spans](screenshots/11b-cloud-agent-trace-graph-view.png)
 
-_The graph shows how a single managed request branches into Gemini generation, BigQuery and runbook retrieval spans._
-
-The deployment CLI enables ADK telemetry on create and update without setting the prompt and response content-capture flag. Terraform enables the Telemetry API in the Ops project and grants Telemetry Writer to the runtime service account. Apply the Terraform changes before updating the runtime. [Agent Runtime tracing setup](https://docs.cloud.google.com/gemini/platform/scale/runtime/tracing)
-
-To investigate the Gemini Enterprise follow-up, open **Gemini platform → Deployments → ops-intelligence-agent-v2 → Traces → Session view** in the Ops project. Compare the two preview turns to see whether they share a runtime session and whether the first turn called `query_ops_data`.
-
-![Agent Runtime Traces page showing session, trace and span tabs and per-session latency, calls and token usage](screenshots/11c-cloud-agent-session-vs-trace-vs-span.png)
-
-_Session view aggregates activity across a conversation. Trace and span views let you inspect individual requests and operations._
-
 ## Verify remote execution and managed session persistence
 
-Use the Python SDK to call the deployed runtime directly for the two-process session check. Local ADK Web uses its configured session service. On Agent Runtime, `AdkApp` uses managed cloud sessions by default. This deployment leaves the SDK's session service configuration in place. [ADK Runtime quickstart](https://docs.cloud.google.com/gemini/platform/build/runtime/quickstart-adk), [Manage sessions with ADK](https://docs.cloud.google.com/gemini/platform/scale/sessions/manage-with-adk)
-
-| Session component | Purpose |
-|---|---|
-| Session ID | Identifies the conversation on the deployed runtime. |
-| User ID | Associates the session with a particular user identifier. |
-| Events | Store conversation turns and agent execution history. |
-| State | Stores application-specific data for the conversation. |
-| `evidence_registry` | Stores scoped tool results, including recorded failure status and evidence IDs. |
-| `last_operational_observation` | Stores the operational scope and evidence needed for relevant follow-up questions. |
-| `last_grounding_validation` | Stores the latest validation result and whether fallback was used. |
-
-The agent defines these three state fields. Google persists them as part of the managed session. The smoke test exercises continuity across client processes in one conversation. [Managed sessions overview](https://docs.cloud.google.com/gemini/platform/scale/sessions)
+`AdkApp` uses the SDK's default managed session service on Agent Runtime. A session stores conversation events and application state, including the evidence registry, last observation and validation result. The CLI's `--user-id` labels the session owner. ADC authenticates the request. [Session state fields](agent-grounding.md#where-evidence-lives-in-adk-state) · [Managed sessions](https://docs.cloud.google.com/gemini/platform/scale/sessions/manage-with-adk)
 
 ### Two-process smoke test
 
-1. **Client process A** connects to the deployed runtime with an existing managed session and asks for the latest hourly total and failed transaction counts for Northern European card payments. Record the runtime resource name, user ID, session ID, and the reported counts and evidence. Exit the process after the turn completes.
-2. **Client process B** starts separately, reconnects to the same runtime, and uses the same user and session IDs. Send only the follow-up question, “How many of those transactions succeeded?” Leave the scope and counts out of the follow-up so the client supplies no conversation state.
-3. **Pass criteria.** The first turn returns grounded transaction counts from the remote agent. The second turn resolves the original scope, cites the original evidence, and reports total transactions minus failed transactions. Retrieve the managed session to confirm it contains both turns and the saved evidence state.
-
-From the repository root in PowerShell, with Application Default Credentials and `AGENT_ENGINE_ID` in the local `.env`, create a session once. Reuse an existing session ID if you already created one for this test user. For a numeric runtime ID, the CLI resolves the resource using `GOOGLE_CLOUD_PROJECT` and `GCP_REGION`. To target a specific runtime, add `--runtime 'projects/PROJECT/locations/REGION/reasoningEngines/ID'` to each invocation.
+From the repository root, use local ADC and set `AGENT_ENGINE_ID` in `.env`. A numeric runtime ID is resolved using `GOOGLE_CLOUD_PROJECT` and `GCP_REGION`. To override it, add `--runtime 'projects/PROJECT/locations/REGION/reasoningEngines/ID'` to each invocation.
 
 ```powershell
-$USER_ID = 'ops-agent-smoke'
-$SESSION_ID = uv run python -m scripts.remote_smoke_test --user-id $USER_ID create
-$SESSION_ID
+$smokeUser = 'ops-agent-smoke'
+$session = uv run --locked python -m scripts.remote_smoke_test --user-id $smokeUser create
+
+uv run --locked python -m scripts.remote_smoke_test --user-id $smokeUser --session-id $session `
+  --message 'Give me the latest hourly transaction count and failed transaction count for Northern European card payments.'
+
+uv run --locked python -m scripts.remote_smoke_test --user-id $smokeUser --session-id $session `
+  --message 'How many of those transactions succeeded?'
+
+uv run --locked python -m scripts.remote_smoke_test --user-id $smokeUser inspect $session
 ```
 
-Once the command prints a session ID, send the first message to verify the connection and get the hourly counts.
-
-```powershell
-uv run python -m scripts.remote_smoke_test `
-  --user-id $USER_ID `
-  --session-id $SESSION_ID `
-  --message "Give me the latest hourly transaction count and failed transaction count for Northern European card payments."
-```
-
-After the agent returns both counts, send the follow-up in a separate Python process with the same IDs.
-
-```powershell
-uv run python -m scripts.remote_smoke_test `
-  --user-id $USER_ID `
-  --session-id $SESSION_ID `
-  --message "How many of those transactions succeeded?"
-```
-
-Inspect the session to verify that both turns and their evidence were saved.
-
-```powershell
-uv run python -m scripts.remote_smoke_test --user-id $USER_ID inspect $SESSION_ID
-```
-
-The `inspect` command prints the available application state fields and event summaries. Use `list` with the same `--user-id` to recover a session ID.
+Each message starts a new Python process. The follow-up should recover the original scope, cite its evidence, and return total minus failed transactions. The inspection should show both turns and the saved evidence state. Use `list` with the same user ID to recover an existing session ID.
 
 ## Gemini Enterprise smoke-test results
 
@@ -303,9 +220,12 @@ The recommendation cited both the BigQuery observation and the packaged Payment 
 
 ## Pause or retire the sandbox
 
-1. **Pause prediction serving first when saving cost.** In the Ops project, review the endpoint's deployed model IDs and current traffic allocation. Undeploy the unused replicas. If another deployment must stay online, review its replacement traffic split. This preserves the registered model, artifacts and endpoint, and the agent can still answer metrics and policy questions while the forecast is unavailable. [Undeploy a model](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/undeploy-model)
-2. **For retirement, remove the Enterprise registration before deleting the runtime.** In the app project, confirm the specific agent registration and any consumers. In the Ops project, preserve any approved session evidence needed for records or debugging, then delete the runtime through **Deployments**. Review child sessions before forcing deletion. Remove the cross-project IAM binding through reviewed Terraform changes if the integration is retired and the binding has no other consumers. [Remove a Gemini Enterprise registration](https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-adk-agent#delete-an-adk-agent) · [Delete a deployed runtime](https://docs.cloud.google.com/gemini/platform/scale/runtime/manage-deployed-agents#delete-a-deployed-agent)
-3. **Review and preserve dependencies.** Keep approved evaluation results, the frozen data or its reproducible inputs, and any model artifacts you need. Inventory registry versions and experiments, the trainer image, versioned bucket objects including staging packages, BigQuery tables and views, and Firestore records. Remove only assets specific to the retired sandbox after checking consumers and retention needs.
-4. **Preview infrastructure teardown only for a dedicated sandbox.** Run `terraform -chdir=terraform plan -destroy` from the repository root and verify the project and every planned removal before proceeding. The configuration preserves enabled APIs, abandons the Firestore database and protects nonempty buckets and datasets from forced deletion. The plan covers resources in Terraform state. Recheck resources created by the deployer, model commands and app configuration separately, including resources that can still incur charges. [Terraform lifecycle settings](../terraform/main.tf) · [Destroy planning](https://developer.hashicorp.com/terraform/cli/commands/plan#planning-modes)
+**Pause to save money.** In the Ops project, undeploy unused models from the Vertex AI endpoint. If another model stays online, verify that it receives the intended traffic. The registered models and endpoint stay available for redeployment. The agent can still answer metrics and policy questions. Forecasts resume once a model is serving again. [Undeploy a model](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/undeploy-model)
+
+**Retire the sandbox.**
+
+1. Save any approved session evidence, evaluation results, frozen data or inputs needed to reproduce it, and model artifacts you want to keep.
+2. Remove the Gemini Enterprise registration in the app project, then delete the agent in **Deployments** in the Ops project. Remove the cross-project IAM grant if nothing else uses it. [Remove the registration](https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-adk-agent#delete-an-adk-agent) · [Delete the runtime](https://docs.cloud.google.com/gemini/platform/scale/runtime/manage-deployed-agents#delete-a-deployed-agent)
+3. For a dedicated sandbox, preview teardown with `terraform -chdir=terraform plan -destroy`. Check the target project and planned removals. Check for remaining resources, including model deployments and stored artifacts. The Terraform settings retain Firestore and enabled APIs and protect nonempty buckets and datasets. [Terraform lifecycle settings](../terraform/main.tf)
 
 Keep the budget active while retained resources can incur charges. [Cost drivers and budget controls](costs-and-decisions.md)

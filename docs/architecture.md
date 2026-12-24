@@ -1,19 +1,10 @@
 # System architecture and agent design
 
-## What are we building?
+## What the agent decides
 
 One agent built with Google Agent Development Kit (ADK) helps a payment operations team distinguish routine variation from degradation that warrants on-call attention. Investigations use synthetic payments, time-bounded metrics and approved policy. A typical question might be:
 
 > How far above normal is the failure rate for Northern European card payments, and should we escalate?
-
-To answer, the agent combines three sources of evidence. Gemini interprets the question, chooses which tools to call, and puts the results together.
-
-| Capability | Source | Question it helps answer |
-|---|---|---|
-| Descriptive analytics | BigQuery | What changed, when did it change, and how does it compare with normal? |
-| Predictive analytics | XGBoost served on Vertex AI | How strongly does the model flag an incident in the next 30 minutes? |
-| Business knowledge | Runbooks stored in Cloud Storage | What does the operating guidance recommend we check or do? |
-| Generative reasoning | Gemini | How do these pieces of evidence fit together, and what remains uncertain? |
 
 ## Solution architecture
 
@@ -65,9 +56,7 @@ flowchart TB
     class Incidents check
 ```
 
-The Python SDK deploys the `AdkApp` to the Ops project. An administrator registers the deployed runtime by resource name in Gemini Enterprise. Signed-in users invoke the registered agent through the Discovery Engine service agent's project-level `roles/discoveryengine.serviceAgent` grant. [Deploy and register the agent](agent-deployment.md#validate-and-create-the-runtime)
-
-Local tool calls use local Application Default Credentials (ADC). Agent Runtime uses its own service account for backend calls and enables ADK telemetry in the Ops project. The runtime account has a Firestore IAM role. The managed profile enforces read-only behaviour in application code by omitting the incident tool and blocking writes. [Runtime identities](agent-deployment.md#identity-separation)
+The deployment CLI packages the ADK agent for the Ops project. An administrator registers the runtime by resource name in Gemini Enterprise. Local ADK Web runs the same agent code. [Deployment guide](agent-deployment.md#validate-and-create-the-runtime)
 
 ## Tool and data boundaries
 
@@ -78,21 +67,11 @@ Local tool calls use local Application Default Credentials (ADC). Agent Runtime 
 | `get_runbook` | Cloud Storage or approved deployment snapshot | Retrieve the relevant versioned policy. |
 | `create_incident` | Firestore | Create an incident after explicit human approval in authorized local operation. |
 
-The tools read the same logical BigQuery schema in two environments. `ops_live` is mutable and supports changing operational scenarios. `ops_eval_v1` is frozen for static regression tests. A configured reference timestamp aligns tool results with the intended observation window.
-
-The predictive ML workflow prepares features in BigQuery, trains two XGBoost versions on chronological splits, registers them in Vertex AI, and serves the selected model through an online endpoint. The tool exposes an uncalibrated risk score. [Predictive ML workflow](predictive-ml-workflow.md)
+Both BigQuery datasets use the same schema. `ops_live` changes as simulation batches arrive, while `ops_eval_v1` holds a frozen snapshot for repeatable tests. A configured clock sets the observation window. For forecasts, the prediction tool reads BigQuery features and returns the endpoint's uncalibrated score. [Predictive ML workflow](predictive-ml-workflow.md)
 
 ## Walk through the question
 
-1. **Check what happened.** The agent asks the BigQuery tool for card-payment metrics in Northern Europe and the relevant baseline. BigQuery calculates the failure rate from transaction counts.
-2. **Check what might happen next when a forecast is relevant.** The prediction tool gets the model's features for the segment and calls the Vertex AI endpoint. The XGBoost model returns a risk score for the next 30 minutes from the observation time.
-3. **Check what action is appropriate.** The agent retrieves the payment degradation runbook and uses its guidance to recommend next steps. An authorized local operator can request incident creation through the ADK approval prompt. The managed deployment stops at recommendations.
-
-Gemini explains the evidence and its limits. A rise in failures shows that something changed. A high risk score can support acting sooner, but neither establishes the root cause. The answer should say what is observed, what is predicted, and which actions the runbook supports.
-
-### Agent execution sequence
-
-In the recorded Enterprise investigation, BigQuery reported 208 Northern European card payments and 34 failures in the 03:00–04:00 UTC window. The 16.35% failure rate was 6.32 times baseline. The agent paired these observations and the consecutive 15-minute windows with the P1 requirements in the packaged copy of the Payment Degradation Runbook, then recommended escalation. The prediction branch applies when the question calls for a forecast. An explicit incident request is a separate interaction. [Recorded Enterprise investigation](agent-deployment.md#smoke-test-4--policy-grounded-escalation-recommendation)
+In the recorded Enterprise investigation, BigQuery returned 34 failures in 208 Northern European card payments in the 03:00–04:00 UTC window. The agent checked the rate (16.35%, or 6.32 times baseline), volume and consecutive 15-minute windows against the packaged runbook before recommending P1. The agent calls the prediction tool when the question also asks about future risk. [Recorded Enterprise investigation](agent-deployment.md#smoke-test-4--policy-grounded-escalation-recommendation)
 
 ```mermaid
 ---
@@ -123,49 +102,26 @@ sequenceDiagram
     A-->>U: Deliver checked claims or a verified fallback
 ```
 
-ADK keeps `evidence_registry`, `last_grounding_validation`, and `last_operational_observation` in session state. The callback keeps a prior observation available for a follow-up when the response establishes a single eligible scope. The local approval check uses a separate session key. The write guard also blocks incident creation in evaluation mode. [Evidence handling](agent-grounding-and-evaluation.md#where-evidence-lives-in-adk-state)
-
-When validation fails, the fallback can render verified facts and limitations. A managed runbook lookup denied by Cloud Storage can use the packaged policy snapshot.
+ADK keeps evidence available for follow-ups. For example, “How many of those payments succeeded?” can use the prior hour's total and failed counts. A different segment needs evidence for the new scope. [Evidence handling](agent-grounding.md#where-evidence-lives-in-adk-state)
 
 ## Where each component runs
 
-When you launch the agent with `uv run adk web .` from the repository root, your computer runs the local ADK web server and the agent's Python code. The agent calls managed Google Cloud services for reasoning, analytics, prediction, and policy retrieval.
-
-| Component | Runs or lives in |
-|---|---|
-| ADK Web interface | Your computer, through the local server and browser |
-| Agent orchestration | Your computer, where ADK coordinates model and tool calls |
-| Python function tools | Your computer, where the wrappers make cloud requests and return results to ADK |
-| Gemini inference | Google Cloud, using the configured Gemini location (`global`) |
-| Operational analytics | BigQuery in `europe-west1` |
-| XGBoost inference | The Vertex AI prediction endpoint in `europe-west1` |
-| Runbook documents | Cloud Storage in `europe-west1` |
-
-For example, the Python BigQuery tool runs locally, but BigQuery executes the query. The same distinction applies to prediction: the local tool sends the features, and the Vertex AI endpoint calculates the score. In the managed deployment, Agent Runtime runs the same orchestration and tools and persists their conversation state. Gemini Enterprise in a separate project is the user-facing interface. [Deployment guide](agent-deployment.md)
+ADK Web runs the interface, orchestration and Python tool wrappers on your computer. Agent Runtime hosts that same orchestration and tool code for Gemini Enterprise and persists conversation state. Both profiles call BigQuery, the Vertex AI prediction endpoint and Cloud Storage in `europe-west1` in the recorded setup. Gemini inference uses the configured `global` location. [Deployment guide](agent-deployment.md)
 
 ## Identity, sessions and observability
 
 | Boundary | Implementation |
 |---|---|
-| Local operator and deployer | The local agent uses the operator's ADC for tool calls. The deployer uses ADC to call the SDK and can receive `actAs` on the runtime account and object creation limited to the staging prefix. |
+| Local operator and deployer | The local agent uses the operator's Application Default Credentials (ADC). The deployer uses ADC to call the SDK and can receive `actAs` on the runtime account and object creation limited to the staging prefix. |
 | Enterprise app project | Users sign in to Gemini Enterprise. Terraform grants its Discovery Engine service agent `roles/discoveryengine.serviceAgent` in the Ops project for cross-project integration. |
 | Managed runtime | `ops-agent-runtime` has project-level access for Vertex AI, BigQuery jobs, sessions and telemetry, dataset-level reads and bucket-level reads. The account also has Firestore IAM. The incident restriction is enforced in code. Tool access uses the shared runtime identity. |
 | Training jobs | `ops-ml-training` has distinct Vertex AI, BigQuery and logging grants. It reads the datasets and can read and write training objects in the artifacts bucket. |
 
-The recorded sandbox runs Agent Runtime and the data services in `europe-west1`. Gemini inference uses the configured `global` endpoint. The managed profile uses `ops_live` at `2026-10-31T04:00:00Z`, with evaluation mode and diagnostics disabled. [Terraform IAM](../terraform/iam.tf) · [Runtime configuration](../deployment/deploy.py)
-
-`AdkApp` uses managed sessions for conversation events and application state. The same user and session IDs let different client processes resume a conversation. Cloud Logging records errors, and the runtime enables ADK telemetry for model and tool tracing without enabling content capture. Session inspection shows what was persisted. Evaluation measures whether the delivered answer met the case requirements. [Session smoke test](agent-deployment.md#two-process-smoke-test) · [Observability](agent-deployment.md#observability-and-evaluation)
+The recorded runtime uses `ops_live` at `2026-10-31T04:00:00Z`, with evaluation mode and diagnostics disabled. User and session IDs let different clients resume a conversation. ADK telemetry traces model and tool calls without content capture. [Runtime configuration](../deployment/deploy.py) · [Terraform IAM](../terraform/iam.tf) · [Session smoke test](agent-deployment.md#two-process-smoke-test)
 
 ## Why use analytical tools instead of unrestricted SQL?
 
-| Approach | Advantage | Trade-off |
-|---|---|---|
-| LLM-generated SQL | Can answer a wide range of ad hoc questions. | Query behavior is harder to predict, test, and constrain. |
-| Parameterized analytical tools | Use known query logic with bounded inputs and results. | The agent can only answer questions supported by the available tools. |
-
-This project uses **parameterized analytical tools** because we already know which operational metrics the agent needs. For example, Gemini can ask for payment failure metrics for Northern Europe card payments over a time window. The tool supplies the SQL and binds the region, channel, and timestamps as parameters. BigQuery runs the calculation, and Gemini explains the results.
-
-This separation also helps us evaluate the agent. We can calculate the expected metrics independently for a known segment and time, compare them with the evidence returned by the tool, and check whether the agent's answer reflects that evidence.
+Gemini supplies the region, payment channel and time window. The tool binds those values to a fixed query. This limits the questions to supported metrics and makes both query behavior and expected results easier to test. [BigQuery tool](../agent/tools/bigquery_tool.py)
 
 ## How the agent finds operational runbooks
 
@@ -181,13 +137,7 @@ The three runbooks are synthetic demo policies. Direct lookup keeps each policy'
 
 ## Human approval for Firestore writes
 
-The managed profile exposes the three investigation tools and blocks incident writes in application code. Authorized local operation exposes the incident tool, which proposes an incident and requires explicit confirmation. Evaluation mode blocks Firestore writes even when a test reaches the confirmed execution path.
-
-An `approved: bool` argument on `create_incident` would let Gemini supply `approved=True` in an ordinary tool call. That value is part of the model's proposal and cannot prove that a human authorized the write.
-
-The application binds confirmation to the proposal and its evidence. Missing or rejected confirmation leads to no write. Changes to the proposal or verified evidence require fresh confirmation.
-
-The [agent assembly](../agent/agent.py) chooses the tool registry from trusted process configuration. The [incident tool](../agent/tools/incident_tool.py) checks the ADK confirmation response and proposal hash, revalidates the evidence, then uses Firestore document creation with a deterministic ID. The [mocked confirmation test](../evaluation/results/holdout-v2/b006-confirmation.md) exercises the approval, rejection and evaluation write guards.
+Only write-enabled local operation exposes the incident tool. The tool checks the user's ADK confirmation against the proposal hash, revalidates the evidence, and creates the Firestore document with a deterministic ID to prevent duplicates. A model-supplied flag cannot authorize a write. Changes to the proposal or evidence require fresh confirmation, and evaluation mode blocks all incident writes. [Agent assembly](../agent/agent.py) · [Incident tool](../agent/tools/incident_tool.py) · [Mocked approval test](../evaluation/results/holdout-v2/b006-confirmation.md)
 
 ![ADK confirmation card with versioned runbook references and Reject and Approve controls](screenshots/09b-hitl-incident-confirmation.png)
 
@@ -195,6 +145,6 @@ _The confirmation card shows the policy references attached to the proposal and 
 
 ## Evaluation and deployment scope
 
-Compare baseline and optimized agents on frozen cases, test adaptation against independently calculated references from changing operational data, and validate delivered answers against the evidence retrieved during each run. See the [reported results](../evaluation/results/final_summary.md), [evaluation design](agent-grounding-and-evaluation.md), and [reproduction runbook](agent-evaluation-runbook.md).
+The benchmark runs the same frozen cases before and after an agent change. A second experiment holds the agent fixed and changes the operational data to check whether the decision changes. Direct checks compare selected delivered answers with independently calculated references. [Reported results](../evaluation/results/final_summary.md) · [Benchmark runbook](agent-evaluation-runbook.md)
 
 The sandbox uses a shared runtime identity and managed sessions. Multi-agent orchestration, a custom frontend, delegated user authorization, long-term memory, automated retraining, and production-scale payment processing are outside the current scope.

@@ -1,10 +1,10 @@
-# Basic ADK development baseline findings
+# First agent baseline with tool and word-overlap scoring
 
-This early diagnostic checked the tools and arguments the agent used, then measured how many words the response shared with the reference. **3 of 16 scenarios** passed. Some correct answers failed the word-overlap check, which helped motivate the later semantic and business evaluation. The [evaluation summary](../final_summary.md#agent-optimization) uses the matched advanced runs for its before-and-after result.
+**3 of 16 scenarios passed** in this early diagnostic. It checked the tools and arguments the agent used and how many words the answer shared with the reference. For example, an answer correctly reported 23 payments and zero failures (S002), yet failed because its wording differed. That gap helped motivate the later checks for meaning and business facts. Use the matched advanced runs to assess the improvement in the agent. [Before-and-after comparison](../final_summary.md#agent-optimization)
 
 ## Failed cases
 
-**T** is the tool trajectory score, with a threshold of **1.0**. **R** is the response match score, with a threshold of **0.6**. The classification describes the primary finding from comparing the actual answer with the case requirements.
+In the table, **T** scores the tool calls and arguments (pass at **1.0**). **R** scores word overlap with the reference (pass at **0.6**). **Fallback** is the answer the application builds from verified tool results when a draft fails validation.
 
 | Case | Failed criterion | Primary finding | Future improvement |
 |---|---|---|---|

@@ -1,12 +1,14 @@
-# Final agent evaluation summary
+# Payment operations agent evaluation results
 
-This benchmark asks whether a payment operations agent can answer with the right metrics and policy, handle a follow-up, and respect approval boundaries. The optimized agent passed **14 of 16 development scenarios**, up from **8 of 16**, and passed **5 of 6 ADK scenarios reserved for the final assessment**. A separate mocked confirmation test exercised four approval and rejection paths.
+The benchmark tested whether the agent gives an operator enough verified information to make a decision about payment failures. The optimized agent passed **14 of 16 development scenarios**, up from **8 of 16**, and **5 of 6 scenarios reserved for the final ADK evaluation**. The strongest gains were in explaining escalation and approval policies. Some passing answers still omitted requested facts.
 
-An **ADK evaluation run** uses the Google Agent Development Kit command `adk eval` to send test questions to the agent and score its answers. ADK saves the delivered answers, tool calls, and scores in its result files. For selected scenarios, the project's **direct checks** read those same files and compare the facts and calls with independently calculated expectations. The **mocked confirmation test** exercises ADK's built-in approval prompt and checks for writes using a simulated Firestore client.
+| Test | What it establishes |
+|---|---|
+| [Agent optimization](#agent-optimization) | The same 16 questions, frozen data and scoring rules show where the original and updated answers differed. |
+| [Dynamic adaptation](#dynamic-adaptation) | The same optimized agent recommended monitoring in a normal hour and P1 escalation in a degraded hour. |
+| [Held-out evaluation](#held-out-evaluation) | The final agent faced reserved scenarios. A separate mocked test exercised four approval and rejection paths. |
 
-In older notes, “native evaluation” means the run performed by ADK, “native artifacts” means the result files ADK writes, and “native confirmation” means ADK's built-in approval prompt.
-
-The case IDs in the detailed tables are lookup keys. **S** marks fixed questions on frozen data, **B** marks behavioural checks such as a follow-up, and **D** marks questions about changing operational conditions. The [case inventory](../../docs/agent-grounding-and-evaluation.md#current-case-inventory) shows which scenarios use each tool.
+The Google Agent Development Kit (ADK) scores the delivered answers. **Direct checks** compare selected answers and tool calls with independent references. Case IDs help locate the saved records: **S** for fixed questions on frozen data, **B** for behaviour such as follow-ups, and **D** for changing conditions. [Scoring and case inventory](../../docs/agent-evaluation-runbook.md#how-to-read-the-scores)
 
 ## Agent optimization
 
@@ -14,9 +16,7 @@ The case IDs in the detailed tables are lookup keys. **S** marks fixed questions
 
 **What the score missed.** When the user switched from Northern European cards to Western European digital wallets (B002), the optimized answer used the right scope and reported both failure rates, but omitted two counts and two latency values. It still passed the judge. The risk-score question (S007) still lacked guidance on how to act on the score. [Detailed development findings](optimized-v2/findings.md)
 
-We ran the same questions before and after the changes, using the same expected answers, frozen BigQuery data, demo clock, and scoring rules. The ADK judge checked whether answers preserved the meaning of the reference, supported their claims with evidence, and met criteria such as completeness and policy accuracy. For selected cases, direct checks also verified specific facts and tool arguments.
-
-Both runs reported model registry version 3 and a prediction cutoff of 0.5. The optimized run has no separate file fingerprint to verify that the two runs used identical model files.
+Both runs used the same prompts, frozen data, clock, references, and scoring rules. They reported registry version 3 and a cutoff of 0.5. The optimized run has no separate model file fingerprint.
 
 | Metric | Original | Optimized |
 |---|---:|---:|
@@ -75,11 +75,11 @@ Both runs passed all three ADK scenarios. Direct checks also verified the reques
 
 ## Held-out evaluation
 
-| Method | Evaluated | Passed | Failed | Unevaluated |
-|---|---:|---:|---:|---:|
-| ADK, frozen metrics, forecast, and policy questions plus an escalation request | 5 | 4 | 1 | 0 |
-| ADK, combined investigation in degraded data | 1 | 1 | 0 | 0 |
-| Mocked incident confirmation | 1 | 1 | 0 | 0 |
+| Scenario group | Outcome |
+|---|---|
+| ADK, frozen metrics, forecast, policy and escalation request | 4 of 5 passed |
+| ADK, combined investigation in degraded data | 1 of 1 passed |
+| Mocked incident confirmation | All four variants of one scenario passed |
 
 The failed ADK scenario asked the agent to create a P1 incident that the evidence did not support (B007). It retrieved the relevant facts and policy but omitted an explicit decision to decline and a supported next step. The mocked approval scenario (B006) passed all four variants with approvals and rejections in normal and evaluation modes. [Confirmation test result](holdout-v2/b006-confirmation.md)
 

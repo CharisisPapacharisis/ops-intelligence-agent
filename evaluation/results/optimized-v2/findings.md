@@ -1,6 +1,6 @@
 # Optimized agent development findings
 
-The optimized agent passed **14 of 16 scenarios**, up from **8 of 16**. It improved policy answers and some follow-ups. A question that changed the investigation scope still passed while omitting four requested facts. Start with the [evaluation summary](../final_summary.md#agent-optimization) for the comparison and case list.
+The optimized agent passed **14 of 16 scenarios**, up from **8 of 16** with the same advanced scoring criteria. Operators got more complete explanations of when to escalate and how to approve an incident. The two failed scenarios asked what to do with a risk score (S007) and how many payments succeeded in a previous observation (B001). The latter delivered the correct count, but ADK penalized the absence of a fresh tool call. [Full evaluation summary](../final_summary.md#agent-optimization)
 
 | Metric | Original | Optimized |
 |---|---:|---:|
@@ -11,9 +11,7 @@ The optimized agent passed **14 of 16 scenarios**, up from **8 of 16**. It impro
 | Cases with fallback | 11/16 | 4/16 |
 | Turns with fallback | 11/18 | 4/18 |
 
-See the [final summary](../final_summary.md#agent-optimization) for the full side-by-side judge scores and [all 16 case outcomes](../final_summary.md#advanced-adk-results-by-case).
-
-The pass-rate target was met. The case-level fallback rate fell to 25%, above the target of below 20%. The saved runs match on case IDs, questions, references, dataset, operational clock, agent model and ADK judge criteria. Both used `gemini-3.5-flash` for judging with one sample and thresholds of `0.8`. Saved predictions report registry version `3` and threshold `0.5` in both runs. The optimized run has no separate artifact digest for byte-level comparison. [Original run manifest](../advanced-baseline-v1/run_manifest.json)
+The pass-rate target was met. Fallback, where the application rebuilds an answer from verified evidence, fell to 25% of cases. The target was below 20%. Both runs used the same cases, references, frozen data, clock, agent model, and `gemini-3.5-flash` judge configuration with one sample per criterion at `0.8`. Saved predictions show registry version `3` and a cutoff of `0.5` in both runs. A separate model file digest is unavailable for the optimized run. [Original run manifest](../advanced-baseline-v1/run_manifest.json) · [All 16 case outcomes](../final_summary.md#advanced-adk-results-by-case)
 
 ## What users received
 

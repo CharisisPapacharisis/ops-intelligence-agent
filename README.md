@@ -1,12 +1,18 @@
 # Ops Intelligence Agent
 
-An AI assistant for payment operations teams investigating rising failures. It shows what changed, compares it with normal activity, and explains whether the evidence supports escalation. The project uses synthetic payments and runs locally or through Gemini Enterprise on Google Cloud.
+An AI assistant for payment operations teams deciding whether to monitor, investigate, or escalate a rise in failures. An operator asks about a region and payment channel in plain language and gets a recommendation backed by transaction counts, a historical baseline, and the relevant runbook. The demo uses synthetic payments and runs through local ADK Web or Gemini Enterprise.
+
+## Why it matters
+
+Imagine an on-call operator sees card failures rising. Before escalating, they need to know how many payments were affected, how unusual the rate is for that region and channel, and whether the problem lasted long enough to meet policy. Escalating every spike creates noise for responders. Waiting through sustained degradation can leave customers unable to pay.
+
+The agent brings those checks into one conversation and shows the evidence behind its advice. That gives the operator a decision they can verify and hand off. A later question like “How many of those payments succeeded?” can reuse the same observation, so both answers refer to the same payment segment and hour.
 
 ## A payment investigation
 
 > Are Northern European card payments failing often enough to escalate, or should we keep monitoring? Show the evidence behind the recommendation.
 
-The same agent answered this question using two different hours of synthetic activity. It checked the failure rate, transaction volume, and how long the failures persisted against the [payment degradation runbook](data/runbooks/payment-degradation.md). The runbook's highest severity is P1.
+The same agent answered this question for two hours of synthetic activity. P1 is the demo's highest severity. [Payment degradation runbook](data/runbooks/payment-degradation.md)
 
 | What the agent saw | Normal hour | Degraded hour |
 |---|---:|---:|
@@ -15,30 +21,28 @@ The same agent answered this question using two different hours of synthetic act
 | Historical failure rate | 2.59% | 2.59% |
 | Recommendation | Continue monitoring | Escalate to P1 |
 
-In the degraded hour, payment volume, the failure rate, the increase over baseline, and the sustained failures met all four P1 conditions. When some claims in the draft failed the evidence check, the application rebuilt the answer from verified metrics and runbook conditions. [How the scenario was evaluated](evaluation/results/final_summary.md#dynamic-adaptation)
+The degraded hour met all four P1 conditions for volume, failure rate, increase over baseline, and sustained failures. The application rebuilt the recommendation from verified metrics and policy after the draft failed validation. In a separate Enterprise preview retest, the follow-up reported **174 successful payments**, matching 208 total minus 34 failed. [Dynamic benchmark results](evaluation/results/final_summary.md#dynamic-adaptation) · [Managed follow-up test](docs/agent-deployment.md#smoke-test-2--managed-conversational-state)
 
 ![Gemini Enterprise showing 208 transactions, 34 failures, and the historical baseline in the observed-evidence section of a separate preview request](docs/screenshots/13-gemini-enterprise-investigation.png)
 
-_This Gemini Enterprise preview shows the metrics and a validation warning. The recorded escalation test is described in the deployment guide._
+_A separate Gemini Enterprise preview shows the degraded-hour metrics and a validation warning. [Recorded escalation test](docs/agent-deployment.md#smoke-test-4--policy-grounded-escalation-recommendation)_
 
-## How it works
+## What the project demonstrates
 
-1. **Measure what changed.** BigQuery calculates payment counts, failure rates, and latency for the requested region, payment channel, and time window. It compares current activity with historical baselines.
-2. **Check what's likely next.** When a question calls for a forecast, an XGBoost model served on Vertex AI scores the risk of payment degradation over the next 30 minutes.
-3. **Apply the operating policy.** The Google Agent Development Kit (ADK) agent uses Gemini to choose tools and draft an answer. The agent retrieves the relevant versioned runbook, and application code checks the draft against the evidence. If validation fails, the application can build a fallback from verified results.
-4. **Keep the operator in control.** The managed application gives recommendations. In the write-enabled local profile, an authorized operator must explicitly approve an incident proposal before the agent writes it to Firestore. Evaluation mode blocks incident writes.
-
-The two profiles share the agent implementation. Follow the [request flow and access boundaries](docs/architecture.md).
+- **Combine analytics, predictive ML, and operating policy.** Gemini uses the Google Agent Development Kit (ADK) to select tools and explain their results. BigQuery calculates what happened, and an XGBoost model served on Vertex AI scores risk for the next 30 minutes when a forecast is useful. A high score can prompt a closer look. An escalation recommendation depends on whether the observed payments meet the versioned runbook's conditions. [Architecture](docs/architecture.md) · [Predictive ML workflow](docs/predictive-ml-workflow.md)
+- **Make recommendations traceable to evidence.** The application checks draft claims against tool results for the right region, channel, and time window. A spike can support a finding of degradation. Confirming a provider outage would require provider diagnostics. When a draft fails validation, the application can deliver verified facts and explain what's missing. [Grounding guide](docs/agent-grounding.md)
+- **Keep the decision and the write under operator control.** The managed Gemini Enterprise app provides advice. The write-enabled local profile can propose an incident and requires approval of that proposal before creating a Firestore record. An evaluation run can exercise the approval flow with writes blocked. [Approval flow](docs/architecture.md#human-approval-for-firestore-writes)
+- **Measure whether the agent improved.** Frozen questions and data let us compare two agent versions on the same task. Changing the simulated payment activity tests whether the same agent adapts its advice. Direct checks catch gaps in delivered answers that a judge can miss. One passing response gave the correct failure rates after a scope change but omitted the requested counts and latency. [Agent evaluation](evaluation/results/final_summary.md#agent-optimization)
 
 ## What the tests showed
 
 | Area | Recorded result |
 |---|---|
-| Agent quality | After changes to how the agent checks and presents evidence, it passed **14 of 16 development scenarios**, up from **8 of 16** under the same scoring criteria. The scenarios cover payment metrics, forecasts, runbooks, and follow-up questions. It also passed **5 of 6** scenarios reserved for the final ADK evaluation. [Agent evaluation](evaluation/results/final_summary.md) |
+| Agent quality | On the same frozen scenarios and scoring rules, the updated agent passed **14 of 16**, up from **8 of 16**. It passed **5 of 6** reserved scenarios. Direct checks found requested facts missing from some passing answers. [Agent evaluation](evaluation/results/final_summary.md) |
 | Alert trade-off | At the thresholds chosen before testing, the newer risk model raised **278 fewer false alerts** and flagged **6 fewer windows that met the demo's failure criteria** on the same later synthetic data. [Model results](docs/predictive-model-results.md) |
 | Managed deployment | A Gemini Enterprise app in a separate Google Cloud project invoked the agent, retrieved BigQuery metrics, and got a P1 recommendation based on the versioned runbook copy packaged with the deployment. [Enterprise preview results](docs/agent-deployment.md#gemini-enterprise-smoke-test-results) |
 
-The benchmark is small and uses synthetic data. Some answers passed even though they left out requested facts. The forecast score signals risk, and its value cannot be read as a probability. The Enterprise preview used the packaged runbook after live Cloud Storage access failed. Enterprise users share the permissions of the account that runs the agent. [Production considerations and cost drivers](docs/costs-and-decisions.md#evidence-and-production-considerations)
+The benchmark is small and synthetic, and the forecast score is uncalibrated. The Enterprise preview used a packaged runbook after live Cloud Storage returned a 403. Enterprise users share the runtime account's backend permissions. [Production considerations and costs](docs/costs-and-decisions.md#evidence-and-production-considerations)
 
 ## Getting started
 
@@ -55,10 +59,8 @@ uv run --locked ruff format --check .
 
 ### Try the agent in a cloud sandbox
 
-Use the [cloud-backed local setup](docs/agent-deployment.md#local-cloud-backed-setup) to configure credentials, create the sandbox, and load the synthetic data and runbooks. It includes a [first question to try](docs/agent-deployment.md#try-a-payment-metrics-question) before you deploy a forecast model. Google Cloud resources and evaluation runs can incur charges.
+Set up the sandbox and try a BigQuery-only question before deploying a forecast model. Google Cloud resources and evaluation runs can incur charges. [Local setup](docs/agent-deployment.md#local-cloud-backed-setup) · [First question](docs/agent-deployment.md#try-a-payment-metrics-question)
 
-## Where to go next
+### Reproduce the work
 
-- **Review the solution.** Follow a request through the agent, its tools, and the approval flow. [Architecture](docs/architecture.md)
-- **Understand the results.** Read what the scenarios asked, where the agent improved, and what the scoring missed. [Evaluation summary](evaluation/results/final_summary.md)
-- **Reproduce the work.** Follow the setup and commands for cloud deployment, training, or evaluation. [Deployment guide](docs/agent-deployment.md) · [ML workflow](docs/predictive-ml-workflow.md) · [Evaluation runbook](docs/agent-evaluation-runbook.md)
+[Deploy the agent](docs/agent-deployment.md) · [Train and serve the model](docs/predictive-ml-workflow.md) · [Run the benchmark](docs/agent-evaluation-runbook.md)

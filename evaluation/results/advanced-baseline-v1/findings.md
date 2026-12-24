@@ -1,6 +1,6 @@
-# Advanced development baseline findings
+# Original agent under the advanced benchmark
 
-This is the original agent run used for the before-and-after comparison. **8 of 16 scenarios** passed the ADK judge, which scored meaning, evidence support, and business quality. Every scenario completed. The [structured summary](summary.json) contains per-case scores, individual rubric results, and grounding diagnostics. The [deterministic report](business_metrics.json) covers the six selected business checks.
+**8 of 16 scenarios passed** in the run used as the baseline for the optimized agent. The biggest operational gap was incomplete policy advice. For example, the agent retrieved the payment degradation runbook and still omitted the P2 escalation requirements. Every scenario completed and was scored for meaning, evidence support and answer quality. [Per-case scores](summary.json) · [Before-and-after comparison](../final_summary.md#agent-optimization)
 
 The agent and judge both used `gemini-3.5-flash` with ADK `2.16.1`. The run used `ops_eval_v1` at `2026-10-31T00:00:00Z` and predictive model v2, served as registry version 3 with a classification threshold of 0.5. The 16 saved sessions contained no incident creation calls, pending proposals, or confirmed Firestore writes.
 
@@ -14,7 +14,9 @@ The agent and judge both used `gemini-3.5-flash` with ADK `2.16.1`. The run used
 
 All three metrics had scores for all 16 cases. The five mean rubric scores are shown alongside the optimized results in the [advanced comparison](../final_summary.md#agent-optimization).
 
-## Deterministic business checks
+## What the direct checks found
+
+These six checks inspect specific facts and tool calls in the saved run. They can identify omissions even when a judge gives the answer a passing score. [Saved checks](business_metrics.json)
 
 | Case | What the delivered answer or tool trace showed |
 |---|---|

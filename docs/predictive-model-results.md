@@ -1,6 +1,6 @@
 # Incident risk model results
 
-The newer XGBoost model raised fewer false alerts on later synthetic payment data, at the cost of flagging fewer true cases. It adds trailing-hour and baseline-relative features to the earlier model's 15-minute metrics. Both versions were trained on Vertex AI using the same data in time order. [How the training examples are built](predictive-ml-workflow.md#what-one-example-looks-like)
+On the same later synthetic payments, XGBoost v2 raised **129 false alerts versus 407 for v1**. It also flagged **81 of 116 positive windows versus 87 for v1**. The trade-off is less unnecessary on-call review and more missed windows. V2 adds trailing-hour and baseline-relative features to the earlier model's 15-minute metrics. Both models were trained on Vertex AI using the same data in time order. [How the training examples are built](predictive-ml-workflow.md#what-one-example-looks-like)
 
 Each prediction row represents one region and payment channel at a point in time. Its label describes whether the following 30 minutes met the demo's failure criteria. Nearby forecast windows can overlap, so a count of positive windows can include multiple observations of the same event. [Label and split SQL](../data/sql/ml_training.sql)
 
@@ -26,7 +26,7 @@ The later test split contained 2,224 prediction rows, including 116 positive win
 | v1 | 0.4 | 80.4% | 17.6% | 75.0% | 0.285 | 0.687 | 87 | 29 | 407 |
 | v2 | 0.5 | 92.6% | 38.6% | 69.8% | 0.497 | 0.672 | 81 | 35 | 129 |
 
-At the chosen cutoffs, v2 raised **278 fewer false alerts** and flagged **6 fewer positive windows**. V2 had higher F1 at its operating point. V1 had slightly higher average precision, which evaluates the ranking across cutoffs.
+V2 had higher precision and F1 at its selected cutoff. V1 had slightly higher average precision, which evaluates the ranking across cutoffs. With only 116 positive windows, even a model that issued zero alerts would be 94.8% accurate. The alert counts and recall show what an operator would actually see at the deployed threshold.
 
 ## Artifacts and reproduction
 
